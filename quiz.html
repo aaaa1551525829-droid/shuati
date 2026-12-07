@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>刷题练习 · Python + 数据库</title>
+<style>
+  :root{ --bg:#f6f7f9; --card:#fff; --text:#1c1e21; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --ok:#16a34a; --okbg:#dcfce7; --bad:#dc2626; --badbg:#fee2e2; --sel:#dbeafe; }
+  @media (prefers-color-scheme: dark){ :root{ --bg:#111417; --card:#1c1f24; --text:#e8eaed; --muted:#9aa0a6; --line:#33373d; --accent:#5b9bff; --ok:#4ade80; --okbg:#14532d; --bad:#f87171; --badbg:#7f1d1d; --sel:#1e3a5f; } }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{ margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); }
+  .wrap{ max-width:720px; margin:0 auto; padding:16px 14px 40px; }
+  h1{ font-size:22px; margin:10px 0 4px; }
+  .sub{ color:var(--muted); font-size:13px; margin-bottom:16px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  .card h2{ font-size:16px; margin:0 0 10px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ border:1.5px solid var(--line); background:var(--card); color:var(--text); border-radius:999px; padding:9px 16px; font-size:15px; cursor:pointer; }
+  .chip.on{ border-color:var(--accent); background:var(--sel); font-weight:600; }
+  .chip:disabled{ opacity:.4; cursor:default; }
+  .stats{ display:flex; gap:14px; flex-wrap:wrap; color:var(--muted); font-size:13px; margin-top:10px; }
+  .stats b{ color:var(--text); font-size:15px; }
+  .bigbtn{ display:block; width:100%; border:none; border-radius:12px; background:var(--accent); color:#fff; font-size:17px; font-weight:600; padding:14px; cursor:pointer; margin-top:6px; }
+  .bigbtn:disabled{ opacity:.45; }
+  .ghostbtn{ display:block; width:100%; border:1.5px solid var(--line); border-radius:12px; background:transparent; color:var(--text); font-size:15px; padding:12px; cursor:pointer; margin-top:10px; }
+  .bar{ height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:10px 0 14px; }
+  .bar i{ display:block; height:100%; background:var(--accent); transition:width .3s; }
+  .meta{ display:flex; justify-content:space-between; color:var(--muted); font-size:13px; }
+  .tag{ display:inline-block; background:var(--sel); color:var(--accent); border-radius:6px; padding:1px 8px; font-size:12px; font-weight:600; }
+  .stem{ font-size:16.5px; line-height:1.65; white-space:pre-wrap; word-break:break-word; margin:12px 0 16px; }
+  .opt{ display:flex; gap:10px; align-items:flex-start; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; cursor:pointer; font-size:15.5px; line-height:1.55; background:var(--card); }
+  .opt .L{ font-weight:700; color:var(--muted); flex:none; }
+  .opt.sel{ border-color:var(--accent); background:var(--sel); }
+  .opt.right{ border-color:var(--ok); background:var(--okbg); }
+  .opt.wrong{ border-color:var(--bad); background:var(--badbg); }
+  .opt.lock{ cursor:default; }
+  .fillin{ width:100%; font-size:16px; padding:12px; border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); margin-bottom:10px; }
+  .fillin.right{ border-color:var(--ok); background:var(--okbg); }
+  .fillin.wrong{ border-color:var(--bad); background:var(--badbg); }
+  .fb{ border-radius:12px; padding:13px 14px; font-size:14.5px; line-height:1.6; margin-top:14px; display:none; }
+  .fb.show{ display:block; }
+  .fb.ok{ background:var(--okbg); }
+  .fb.bad{ background:var(--badbg); }
+  .fb .ans{ font-weight:700; }
+  .fb .exp{ margin-top:6px; color:var(--text); opacity:.92; }
+  .review{ border-top:1px solid var(--line); padding:12px 0; font-size:14.5px; line-height:1.6; }
+  .review .q{ white-space:pre-wrap; }
+  .score{ font-size:34px; font-weight:800; text-align:center; margin:8px 0 2px; }
+  .scoredesc{ text-align:center; color:var(--muted); font-size:14px; margin-bottom:8px; }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 首页 -->
+  <div id="home">
+    <h1>刷题练习</h1>
+    <div class="sub">Python 91 题 · 数据库 68 题 ｜ 选项随机 ｜ 带解析 ｜ 错题本存本地</div>
+    <div class="card">
+      <h2>选科目</h2>
+      <div class="chips" id="bankChips"></div>
+      <div class="stats" id="bankStats"></div>
+    </div>
+    <div class="card">
+      <h2>选模式</h2>
+      <div class="chips" id="modeChips"></div>
+      <div class="sub" id="modeDesc" style="margin:10px 0 0"></div>
+    </div>
+    <div class="card hidden" id="contCard">
+      <h2>上次还没刷完</h2>
+      <div class="sub" id="contDesc" style="margin-bottom:10px"></div>
+      <button class="bigbtn" id="contBtn" style="margin-top:0">继续上次刷题</button>
+      <button class="ghostbtn" id="dropBtn">放弃这次进度</button>
+    </div>
+    <button class="bigbtn" id="startBtn">开始刷题</button>
+    <button class="ghostbtn" id="clearBtn">清空记录（错题本＋统计）</button>
+  </div>
+
+  <!-- 答题 -->
+  <div id="quiz" class="hidden">
+    <div class="meta"><span id="qProg"></span><span id="qSrc"></span></div>
+    <div class="bar"><i id="qBar" style="width:0%"></i></div>
+    <div class="card">
+      <span class="tag" id="qType"></span>
+      <div class="stem" id="qStem"></div>
+      <div id="qBody"></div>
+      <div class="fb" id="qFb"></div>
+    </div>
+    <button class="bigbtn" id="submitBtn">提交</button>
+    <button class="bigbtn hidden" id="nextBtn">下一题</button>
+    <button class="ghostbtn" id="skipBtn">不会，跳过这题</button>
+    <button class="ghostbtn" id="quitBtn">结束本次</button>
+  </div>
+
+  <!-- 结果 -->
+  <div id="result" class="hidden">
+    <div class="card">
+      <div class="score" id="rScore"></div>
+      <div class="scoredesc" id="rDesc"></div>
+      <div id="rReview"></div>
+    </div>
+    <button class="bigbtn" id="againBtn">回首页</button>
+  </div>
+
+</div>
+<script>
+const BANKS = {
+ "python": [
+  {
+   "id": "py1",
+   "type": "single",
+   "src": "原第1题",
+   "stem": "在 Python 终端会话中执行 4 / 2，返回的结果是什么？",
+   "options": [
+    "2",
+    "2 或 2.0，取决于运行环境",
+    "程序报错，因为两个整数之间不能使用 / 运算",
+    "2.0"
+   ],
+   "answer": 3,
+   "explain": "除法 / 的结果永远是浮点数，哪怕整除也是 2.0。"
+  },
+  {
+   "id": "py2",
+   "type": "single",
+   "src": "原第2题",
+   "stem": "根据教材的说明，当你运行文件 hello_world.py 时，Python 解释器所做的工作是什么？",
+   "options": [
+    "读取整个程序，确定其中每个单词的含义，例如把 print 后面括号中的内容打印到屏幕上",
+    "先把整个程序翻译成机器语言文件，再交给编辑器运行",
+    "只负责检查程序中的拼写和语法，实际运行由操作系统完成",
+    "依据语法高亮显示的颜色来决定每一行代码的执行顺序"
+   ],
+   "answer": 0,
+   "explain": "解释器是逐行读取并执行程序，不是先整体翻译成机器语言文件。"
+  },
+  {
+   "id": "py3",
+   "type": "single",
+   "src": "原第3题",
+   "stem": "依次执行下列代码：cars = ['bmw', 'audi', 'toyota', 'subaru']，print(sorted(cars))，print(cars)。两次输出分别是什么？",
+   "options": [
+    "先输出 ['audi', 'bmw', 'subaru', 'toyota']，再输出 ['bmw', 'audi', 'toyota', 'subaru']",
+    "两次都输出 ['audi', 'bmw', 'subaru', 'toyota']",
+    "两次都输出 ['bmw', 'audi', 'toyota', 'subaru']",
+    "先输出 ['bmw', 'audi', 'toyota', 'subaru']，再输出 ['audi', 'bmw', 'subaru', 'toyota']"
+   ],
+   "answer": 0,
+   "explain": "sorted() 只是返回一个排好序的新列表，不改变原列表；sort() 才改原列表。"
+  },
+  {
+   "id": "py4",
+   "type": "single",
+   "src": "原第4题",
+   "stem": "已知 motorcycles = ['honda', 'yamaha', 'suzuki']，执行 print(motorcycles[3]) 会发生什么？",
+   "options": [
+    "输出 suzuki，因为第三个元素就是 suzuki",
+    "引发 IndexError，因为 Python 在指定索引处找不到元素",
+    "输出一个空行",
+    "引发 NameError，因为变量名 motorcycles 未定义"
+   ],
+   "answer": 1,
+   "explain": "列表只有 3 个元素，索引只到 2；索引越界报 IndexError。"
+  },
+  {
+   "id": "py5",
+   "type": "single",
+   "src": "原第5题",
+   "stem": "依次执行下列代码：motorcycles = ['honda', 'yamaha', 'suzuki']，motorcycles.insert(0, 'ducati')，print(motorcycles)。输出是什么？",
+   "options": [
+    "['honda', 'yamaha', 'suzuki', 'ducati']",
+    "['ducati', 'yamaha', 'suzuki']",
+    "['honda', 'ducati', 'yamaha', 'suzuki']",
+    "['ducati', 'honda', 'yamaha', 'suzuki']"
+   ],
+   "answer": 3,
+   "explain": "insert(0, x) 把 x 插到最前面，其余元素顺次后移，脑子里跑一遍即可。"
+  },
+  {
+   "id": "py6",
+   "type": "single",
+   "src": "原第6题",
+   "stem": "在 Python 中，要访问一个列表的第四个元素，应使用的索引是多少？",
+   "options": [
+    "1",
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 1,
+   "explain": "索引从 0 开始数：第 1 个是 0，第四个就是 3。"
+  },
+  {
+   "id": "py7",
+   "type": "single",
+   "src": "原第7题",
+   "stem": "根据教材给出的判断标准，如果要从列表中删除一个元素，并且在删除后还要继续使用它的值，应该采用哪种方式？",
+   "options": [
+    "使用 pop() 方法",
+    "使用 del 语句",
+    "使用 insert() 方法",
+    "无论使用哪种方式，元素一旦被删除就无法再使用它的值"
+   ],
+   "answer": 0,
+   "explain": "pop() 会把删掉的值返回给你继续用；del 删了就没了。按需求选即可。"
+  },
+  {
+   "id": "py8",
+   "type": "single",
+   "src": "原第8题",
+   "stem": "已知 players = ['charles', 'martina', 'michael', 'florence', 'eli']，执行 print(players[1:4]) 的输出是什么？",
+   "options": [
+    "['charles', 'martina', 'michael']",
+    "['martina', 'michael', 'florence']",
+    "['martina', 'michael', 'florence', 'eli']",
+    "['michael', 'florence', 'eli']"
+   ],
+   "answer": 1,
+   "explain": "切片含头不含尾：从索引 1 开始，到索引 4 之前停，共 3 个。"
+  },
+  {
+   "id": "py9",
+   "type": "single",
+   "src": "原第9题",
+   "stem": "在 Python 中，一个等号（=）和两个等号（==）的作用有何不同？",
+   "options": [
+    "两者完全等价，可以互相替换使用",
+    "一个等号用于比较，两个等号用于赋值",
+    "一个等号用于赋值，两个等号用于连接两个字符串",
+    "一个等号是陈述，用于赋值；两个等号是发问，用于检查两边的值是否相等"
+   ],
+   "answer": 3,
+   "explain": "= 是赋值（陈述），== 是比较（发问：两边相等吗）。"
+  },
+  {
+   "id": "py10",
+   "type": "single",
+   "src": "原第10题",
+   "stem": "依次执行下列代码：alien_0 = {'color': 'green'}，alien_1 = {'color': 'yellow'}，aliens = [alien_0, alien_1]，for alien in aliens: print(alien)。输出是什么？",
+   "options": [
+    "依次输出 green 和 yellow",
+    "依次输出 {'color': 'green'} 和 {'color': 'yellow'}",
+    "输出 [{'color': 'green'}, {'color': 'yellow'}]",
+    "程序报错，因为列表中不能存储字典"
+   ],
+   "answer": 1,
+   "explain": "循环取出的是列表里的元素本身，也就是一个个字典，打印的是字典整体。"
+  },
+  {
+   "id": "py11",
+   "type": "single",
+   "src": "原第11题",
+   "stem": "已知 alien_0 = {'color': 'green', 'speed': 'slow'}。根据教材，下列说法正确的是哪一项？",
+   "options": [
+    "执行 print(alien_0['points']) 会输出 None",
+    "get() 方法的第二个参数是必需的，省略它会导致报错",
+    "get() 方法只能用于访问字典中已经存在的键",
+    "执行 alien_0.get('points', 'No point value assigned.') 会返回这条默认消息"
+   ],
+   "answer": 3,
+   "explain": "get(键, 默认值)：键不存在时不报错，返回你给的默认值；第二个参数可省略。"
+  },
+  {
+   "id": "py12",
+   "type": "single",
+   "src": "原第12题",
+   "stem": "已知 favorite_languages = {'jen': 'python', 'sarah': 'c', 'edward': 'rust', 'phil': 'python'}。执行 for language in favorite_languages.values(): print(language)。输出有几行？内容有何特点？",
+   "options": [
+    "3 行，Python 会自动剔除重复的值",
+    "4 行，输出的是被调查者的名字",
+    "4 行，其中 python 出现两次，因为这种做法不考虑值是否有重复",
+    "8 行，每个键和每个值都会被输出"
+   ],
+   "answer": 2,
+   "explain": "values() 把所有值原样拿出来，不去重；想去重得用 set()。"
+  },
+  {
+   "id": "py13",
+   "type": "single",
+   "src": "原第13题",
+   "stem": "在终端会话中执行 age = input(\"How old are you? \") 并输入 21，随后执行 age >= 18，会发生什么？原因是什么？",
+   "options": [
+    "返回 True，因为 Python 会自动把用户输入转换为数",
+    "报告 TypeError，因为 input() 把输入解读为字符串，字符串无法与整数比较",
+    "返回 False，因为字符串 '21' 小于整数 18",
+    "报告 NameError，因为变量 age 尚未定义"
+   ],
+   "answer": 1,
+   "explain": "input() 返回的永远是字符串，要比较大小先用 int() 转换。"
+  },
+  {
+   "id": "py14",
+   "type": "single",
+   "src": "原第14题",
+   "stem": "根据教材，关于 break 语句，下列说法正确的是哪一项？",
+   "options": [
+    "break 只能用在 while 循环中，不能用在 for 循环中",
+    "执行 break 后会返回循环开头，接着执行下一次循环",
+    "break 会让整个程序立即结束运行，它后面的代码都不再执行",
+    "以 while True 打头的循环将不断运行，直到遇到 break 语句"
+   ],
+   "answer": 3,
+   "explain": "break 是直接跳出当前循环；while True 本身停不下来，靠 break 退出。"
+  },
+  {
+   "id": "py15",
+   "type": "single",
+   "src": "原第15题",
+   "stem": "依次执行下列代码：current_number = 1，while current_number <= 5: print(current_number)，current_number += 1。程序的输出是什么？",
+   "options": [
+    "依次输出 1、2、3、4",
+    "只输出 1",
+    "没完没了地输出 1",
+    "依次输出 1、2、3、4、5"
+   ],
+   "answer": 3,
+   "explain": "脑子里跑一遍：打印 1，加到 2，……，打印 5，加到 6，条件不成立停。"
+  },
+  {
+   "id": "py16",
+   "type": "single",
+   "src": "原第16题",
+   "stem": "在 def build_person(first_name, last_name, age=None): 中，把可选形参 age 的默认值设置为 None，其作用是什么？",
+   "options": [
+    "None 是表示变量没有值的特殊值，可视为占位值，在条件测试中相当于 False",
+    "None 表示数值 0，可以直接参与算术运算",
+    "None 会让 Python 跳过整个函数不再执行",
+    "None 是字符串 'None' 的简写形式"
+   ],
+   "answer": 0,
+   "explain": "None 表示“还没有值”，是个占位符，在 if 里相当于 False，不是 0 也不是字符串。"
+  },
+  {
+   "id": "py17",
+   "type": "single",
+   "src": "原第17题",
+   "stem": "如果一个函数既要接受位置实参，又要接受任意数量的实参，形参应当如何排列？",
+   "options": [
+    "必须把带星号的形参放在形参列表的最前面",
+    "顺序无所谓，Python 会自动识别哪个形参收集剩余实参",
+    "不允许在同一个函数中混用这两种形参",
+    "必须把接纳任意数量实参的形参放在最后，Python 先匹配位置实参和关键字实参，再把余下的收集进去"
+   ],
+   "answer": 3,
+   "explain": "*形参必须放最后：先把位置/关键字实参一一对上，剩下的才归它收集。"
+  },
+  {
+   "id": "py18",
+   "type": "single",
+   "src": "原第18题",
+   "stem": "若在 making_pizzas.py 中写下 import pizza，随后应当如何调用模块 pizza.py 中的 make_pizza() 函数？",
+   "options": [
+    "make_pizza(16, 'pepperoni')",
+    "pizza.make_pizza(16, 'pepperoni')",
+    "import.make_pizza(16, 'pepperoni')",
+    "pizza->make_pizza(16, 'pepperoni')"
+   ],
+   "answer": 1,
+   "explain": "import 整个模块后，调用要带模块名前缀：模块名.函数名()。"
+  },
+  {
+   "id": "py19",
+   "type": "single",
+   "src": "原第19题",
+   "stem": "若把 Car 类存储在 car.py 中，把 Battery 类和 ElectricCar 类存储在 electric_car.py 中，那么 electric_car.py 里必须写什么？为什么？",
+   "options": [
+    "不需要写任何 import 语句",
+    "必须写 import electric_car",
+    "必须把 Car 类完整复制到 electric_car.py 中",
+    "必须写 from car import Car，因为 ElectricCar 需要访问其父类，忘记这行代码会在创建实例时报错"
+   ],
+   "answer": 3,
+   "explain": "子类要用父类，就得先把父类导入进来：from car import Car。"
+  },
+  {
+   "id": "py20",
+   "type": "single",
+   "src": "原第20题",
+   "stem": "根据教材，关于定义一个类，下列说法正确的是哪一项？",
+   "options": [
+    "使用关键字 class 定义类，类名首字母大写，创建全新的类时定义不加括号，定义后紧跟一个文档字符串",
+    "使用关键字 def 定义类，类名必须全部小写",
+    "定义类时必须在类名后加上括号，即使它不继承任何类",
+    "类定义的后面不能编写文档字符串"
+   ],
+   "answer": 0,
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py21",
+   "type": "single",
+   "src": "原第21题",
+   "stem": "根据教材对 Python 标准库中 random 模块的介绍，下列说法正确的是哪一项？",
+   "options": [
+    "randint() 随机返回位于两个整数之间（含）的整数；choice() 随机返回列表或元组中的一个元素",
+    "randint() 返回一个小数，而 choice() 返回一个整数",
+    "使用标准库中的模块之前，需要先自行下载并安装它们",
+    "创建与安全相关的应用程序时，推荐优先使用 random 模块"
+   ],
+   "answer": 0,
+   "explain": "randint 取随机整数、choice 随机挑一个元素，都是简单知识；标准库不用下载，random 也不用于安全场景。"
+  },
+  {
+   "id": "py22",
+   "type": "single",
+   "src": "原第22题",
+   "stem": "已知 Dog 类的 __init__() 方法定义为 def __init__(self, name, age):。依次执行 my_dog = Dog('Willie', 6) 和 print(my_dog.name)，输出是什么？访问属性使用什么语法？",
+   "options": [
+    "输出 name，访问属性使用方括号",
+    "输出 Dog，访问属性使用箭头运算符",
+    "输出 Willie，访问实例的属性使用点号",
+    "程序报错，因为实例不能访问属性"
+   ],
+   "answer": 2,
+   "explain": "属性存在实例里，用“实例.属性”点号访问；跑一遍代码就知道输出 Willie。"
+  },
+  {
+   "id": "py23",
+   "type": "single",
+   "src": "原第23题",
+   "stem": "如果父类中的某个方法不能满足子类的需求，根据教材应当如何处理？",
+   "options": [
+    "必须先删除父类中的该方法，才能在子类中重新定义它",
+    "在子类中定义一个与该父类方法同名的方法，Python 将忽略父类方法，只关注子类中定义的方法",
+    "子类无法改变从父类继承来的方法",
+    "必须先用 super() 调用父类的该方法，再在其基础上修改"
+   ],
+   "answer": 1,
+   "explain": "重写方法就是在子类写一个同名方法，Python 会用子类的版本。"
+  },
+  {
+   "id": "py24",
+   "type": "single",
+   "src": "原第24题",
+   "stem": "教材在 ElectricCar 类中添加了属性 self.battery_size 和方法 describe_battery()。根据教材的建议，如何判断一个属性或方法该放进父类还是子类？",
+   "options": [
+    "所有汽车都有的属性或方法应加入父类 Car，只有电动汽车特有的才加入子类 ElectricCar",
+    "所有新增的属性和方法都应加入父类",
+    "所有新增的属性和方法都应加入子类",
+    "属性一律放在父类中，方法一律放在子类中"
+   ],
+   "answer": 0,
+   "explain": "判断标准就是“是不是所有这类东西都有”：共有的放父类，特有的放子类。"
+  },
+  {
+   "id": "py25",
+   "type": "single",
+   "src": "原第25题",
+   "stem": "根据教材，哪些代码应当放进 try-except-else 结构中的 else 代码块？",
+   "options": [
+    "所有可能引发异常的代码",
+    "只有 try 代码块成功执行才需要继续执行的代码",
+    "无论是否发生异常都必须执行的收尾代码",
+    "指出发生异常时该怎么办的代码"
+   ],
+   "answer": 1,
+   "explain": "else 的意思是“没出异常才接着做”的代码；可能出错的放 try，处理错误的放 except。"
+  },
+  {
+   "id": "py26",
+   "type": "multi",
+   "src": "原第26题",
+   "stem": "根据教材给出的规则，下列关于 Python 变量命名的说法正确的有哪些？",
+   "options": [
+    "可以将 print 用作变量名，因为它只是一个普通的英文单词",
+    "变量名能以字母或下划线打头，但不能以数字打头",
+    "变量名不能包含空格，但能使用下划线来分隔其中的单词",
+    "变量名应既简短又具有描述性，例如 student_name 比 s_n 好"
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py27",
+   "type": "multi",
+   "src": "原第27题",
+   "stem": "根据教材，关于 remove() 方法，下列说法正确的有哪些？",
+   "options": [
+    "它根据元素的值而不是位置来删除元素",
+    "调用时可以把要删除的值先赋给一个变量，再把该变量传入括号内",
+    "用变量传入并删除元素后，仍可通过这个变量继续使用该值",
+    "如果要删除的值在列表中出现多次，它会一次性删除所有匹配的值"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain": "remove() 按值删、只删第一个；删之前把值存进变量，删完还能用那个变量。D 错在“一次性全删”。"
+  },
+  {
+   "id": "py28",
+   "type": "multi",
+   "src": "原第28题",
+   "stem": "根据教材关于复制列表的说明，下列说法正确的有哪些？",
+   "options": [
+    "同时省略起始索引和终止索引的切片可以复制整个列表",
+    "用切片复制后会得到两个独立的列表，给其中一个添加元素不会影响另一个",
+    "直接执行 friend_foods = my_foods 也能得到两个相互独立的列表",
+    "直接赋值会让两个变量指向同一个列表，对任一变量的修改都会体现在另一个上"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explain": "切片 [:] 是真复制（两个独立列表）；直接赋值只是给同一个列表多贴了个名字。C 因此是错的。"
+  },
+  {
+   "id": "py29",
+   "type": "multi",
+   "src": "原第29题",
+   "stem": "根据教材，关于 if-elif-else 结构的执行方式，下列说法正确的有哪些？",
+   "options": [
+    "Python 依次检查每个条件测试，直到遇到通过了的条件测试",
+    "某个条件测试通过后，Python 执行紧跟其后的代码，并跳过余下的条件测试",
+    "Python 会把所有 elif 的条件都检查一遍，凡是通过的代码块都会执行",
+    "elif 代码行其实是另一个 if 测试，它仅在前面的测试未通过时才会运行"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explain": "一条链只命中一个分支：从上往下查，命中就执行并跳过其余。C 错在“全都检查、都执行”。"
+  },
+  {
+   "id": "py30",
+   "type": "multi",
+   "src": "原第30题",
+   "stem": "根据教材对集合（set）的介绍，下列说法正确的有哪些？",
+   "options": [
+    "集合中的每个元素都必须是独一无二的，因此可用来剔除重复项",
+    "把包含重复元素的列表传入 set()，可让 Python 找出其中独一无二的元素",
+    "可以使用一对花括号直接创建集合，并在其中用逗号分隔元素",
+    "与列表和字典一样，集合也会以特定的顺序存储元素"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain": "集合两大特点：元素唯一（能去重）、无序。D 说反了。"
+  },
+  {
+   "id": "py31",
+   "type": "multi",
+   "src": "原第31题",
+   "stem": "根据教材，关于给形参指定默认值，下列说法正确的有哪些？",
+   "options": [
+    "只要给某个形参指定了默认值，调用时就不能再给它传递实参",
+    "调用时若给该形参提供了实参，Python 使用指定的实参值，否则使用默认值",
+    "使用默认值不仅能简化函数调用，还能清楚地指出函数的典型用法",
+    "必须在形参列表中先列出没有默认值的形参，再列出有默认值的形参"
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "explain": "规则就两条：有默认值的形参排后面；调用时传了就用传的，没传才用默认值。A 说反了。"
+  },
+  {
+   "id": "py32",
+   "type": "multi",
+   "src": "原第32题",
+   "stem": "根据教材，关于在函数中修改列表，下列说法正确的有哪些？",
+   "options": [
+    "将列表传递给函数后，函数对这个列表所做的任何修改都是永久的",
+    "函数对传入列表的修改只在函数内部有效，函数结束后列表会自动还原",
+    "每个函数都应只负责一项具体工作，任务太多时应把代码划分到两个函数中",
+    "总是可以在一个函数中调用另一个函数，这有助于把复杂任务分解成一系列步骤"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain": "列表传进函数是“原件”，改了就是改了、不会自动还原，所以 B 错；不想改原件就传切片副本。"
+  },
+  {
+   "id": "py33",
+   "type": "multi",
+   "src": "原第33题",
+   "stem": "根据教材，关于 __init__() 方法和形参 self，下列说法正确的有哪些？",
+   "options": [
+    "创建实例时，需要我们手动把实参 self 传递给 __init__() 方法",
+    "__init__() 名称的开头和末尾各有两个下划线，这是为避免与普通方法发生名称冲突的约定",
+    "每当根据类创建新实例时，Python 都会自动运行 __init__() 方法",
+    "形参 self 必不可少，而且必须位于其他形参的前面"
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "explain": "self 是 Python 自动传的，不用手动给，所以 A 错；__init__ 在建实例时自动运行，self 必须排第一。"
+  },
+  {
+   "id": "py34",
+   "type": "multi",
+   "src": "原第34题",
+   "stem": "根据教材，关于用 write_text() 写入多行，下列说法正确的有哪些？",
+   "options": [
+    "要写入多行，需先创建一个包含全部内容的字符串，再把它传递给 write_text()",
+    "如果 path 指向的文件不存在，write_text() 会创建它，并在写入后确保文件得以妥善关闭",
+    "如果指定的文件已经存在，write_text() 会把新内容追加到原有内容的末尾",
+    "可以在每行末尾添加换行符，让每个句子都独占一行"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explain": "write_text() 是整串一次写入，文件已存在是覆盖不是追加，所以 C 错；多行靠自己在字符串里加换行符。"
+  },
+  {
+   "id": "py35",
+   "type": "multi",
+   "src": "原第35题",
+   "stem": "根据教材，关于文件路径，下列说法正确的有哪些？",
+   "options": [
+    "把简单文件名传给 Path 时，Python 将在当前执行的.py 程序文件所在的目录中查找",
+    "在 Windows 系统中编写代码时，路径应当使用反斜杠而不是斜杠",
+    "相对路径让 Python 到相对于当前程序所在目录的位置查找，如 Path('text_files/filename.txt')",
+    "绝对路径以系统的根文件夹为起点，通常比相对路径长，可读取系统中任何地方的文件"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain": "相对路径以当前程序所在目录为起点，绝对路径从根目录起；Path 统一用斜杠，B 说“应当用反斜杠”是错的。"
+  },
+  {
+   "id": "py36",
+   "type": "fill",
+   "src": "原第36题",
+   "stem": "教材指出，当程序存在严重错误时，Python 将显示一份错误报告，这份错误报告被称为 ____ 。",
+   "answer": [
+    "traceback"
+   ],
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py37",
+   "type": "fill",
+   "src": "原第37题",
+   "stem": "已知 name = \"ada lovelace\"，执行 print(name.title()) 后，屏幕上显示的输出是 ____ 。",
+   "answer": [
+    "Ada Lovelace"
+   ],
+   "explain": "title() 让每个单词首字母大写，其余小写，跑一遍即可。"
+  },
+  {
+   "id": "py38",
+   "type": "fill",
+   "src": "原第38题",
+   "stem": "要在字符串中插入变量的值，需要在字符串的左引号前面加上小写字母 ____ ，再把要插入的变量放在花括号内。",
+   "answer": [
+    "f"
+   ],
+   "explain": "f 字符串的基本语法：引号前加 f，变量放花括号里。"
+  },
+  {
+   "id": "py39",
+   "type": "fill",
+   "src": "原第39题",
+   "stem": "依次执行 universe_age = 14_000_000_000 和 print(universe_age) 后，屏幕上显示的内容是 ____ 。",
+   "answer": [
+    "14000000000"
+   ],
+   "explain": "数字里的下划线只是给人看的分隔符，打印时不会显示。"
+  },
+  {
+   "id": "py40",
+   "type": "fill",
+   "src": "原第40题",
+   "stem": "依次执行下列代码：motorcycles = []，motorcycles.append('honda')，motorcycles.append('yamaha')，print(motorcycles)。输出是 ____ 。",
+   "answer": [
+    "['honda', 'yamaha']"
+   ],
+   "explain": "append() 依次把元素加到列表末尾，脑子里跑一遍即可。"
+  },
+  {
+   "id": "py41",
+   "type": "fill",
+   "src": "原第41题",
+   "stem": "已知 cars = ['bmw', 'audi', 'toyota', 'subaru']，在终端会话中执行 len(cars)，返回的结果是 ____ 。",
+   "answer": [
+    "4"
+   ],
+   "explain": "len() 就是数元素个数，列表里 4 个就是 4。"
+  },
+  {
+   "id": "py42",
+   "type": "fill",
+   "src": "原第42题",
+   "stem": "已知 bicycles = ['trek', 'cannondale', 'redline', 'specialized']，执行 print(bicycles[-1]) 后的输出是 ____ ；若要访问倒数第二个元素 redline，应使用的索引是 ____ 。",
+   "answer": [
+    "specialized",
+    "-2"
+   ],
+   "explain": "负索引从末尾往前数：-1 是最后一个，-2 是倒数第二个。"
+  },
+  {
+   "id": "py43",
+   "type": "fill",
+   "src": "原第43题",
+   "stem": "已知 digits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]，在终端会话中执行 min(digits) 的结果是 ____ ，执行 max(digits) 的结果是 ____ ，执行 sum(digits) 的结果是 ____ 。",
+   "answer": [
+    "0",
+    "9",
+    "45"
+   ],
+   "explain": "min/max/sum 分别是最小、最大、求和，结果直接能算出来。"
+  },
+  {
+   "id": "py44",
+   "type": "fill",
+   "src": "原第44题",
+   "stem": "for 语句末尾的冒号用于告诉 Python 下一行是循环的第一行。若把 for magician in magicians: 末尾的冒号漏掉，Python 报告的错误类型是 ____ 。",
+   "answer": [
+    "SyntaxError"
+   ],
+   "explain": "写法不符合语法就是语法错误 SyntaxError，能推出来。"
+  },
+  {
+   "id": "py45",
+   "type": "fill",
+   "src": "原第45题",
+   "stem": "已知 requested_toppings = ['mushrooms', 'onions', 'pineapple']。要判断特定的值是否在列表中，应使用的关键字是 ____ ；表达式 'pepperoni' in requested_toppings 的结果是 ____ 。",
+   "answer": [
+    "in",
+    "False"
+   ],
+   "explain": "判断“在不在”用 in；pepperoni 不在列表里，结果自然是 False。"
+  },
+  {
+   "id": "py46",
+   "type": "fill",
+   "src": "原第46题",
+   "stem": "PEP 8 在条件测试的格式设置方面提供的唯一建议是：在诸如 ==、>= 和 <= 等比较运算符的两边各添加一个 ____ 。",
+   "answer": [
+    "空格"
+   ],
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py47",
+   "type": "fill",
+   "src": "原第47题",
+   "stem": "在 if 语句中直接把列表名用作条件表达式时，若该列表至少包含一个元素，Python 返回 ____ ；若该列表为空，Python 返回 ____ 。",
+   "answer": [
+    "True",
+    "False"
+   ],
+   "explain": "列表当条件看：有元素就是 True，空列表就是 False。"
+  },
+  {
+   "id": "py48",
+   "type": "fill",
+   "src": "原第48题",
+   "stem": "要按字母顺序遍历字典 favorite_languages 中的所有键，可在 for 语句中对 favorite_languages.keys() 调用 ____ 函数。",
+   "answer": [
+    "sorted"
+   ],
+   "explain": "想按顺序遍历就套一层 sorted()，简单知识。"
+  },
+  {
+   "id": "py49",
+   "type": "fill",
+   "src": "原第49题",
+   "stem": "已知 alien_0 = {'color': 'green', 'points': 5}。执行 print(alien_0['color']) 的输出是 ____ ；执行 print(alien_0['points']) 的输出是 ____ 。",
+   "answer": [
+    "green",
+    "5"
+   ],
+   "explain": "字典用键取值：键对什么值就输出什么，跑一遍即可。"
+  },
+  {
+   "id": "py50",
+   "type": "fill",
+   "src": "原第50题",
+   "stem": "已知 pizza = {'crust': 'thick', 'toppings': ['mushrooms', 'extra cheese']}。要从这个字典中取出配料列表，应使用的键是 ____ （填写键名，不含引号）；执行 print(pizza['crust']) 的输出是 ____ 。",
+   "answer": [
+    "toppings",
+    "thick"
+   ],
+   "explain": "看字典结构就知道：配料列表挂在 toppings 键下，crust 对应 thick。"
+  },
+  {
+   "id": "py51",
+   "type": "fill",
+   "src": "原第51题",
+   "stem": "表达式 5 % 3 的结果是 ____ ，表达式 6 % 3 的结果是 ____ 。若要判断变量 number 是不是偶数，可使用条件测试 number % 2 ==  ____ 。",
+   "answer": [
+    "2",
+    "0",
+    "0"
+   ],
+   "explain": "% 是取余数：5 除以 3 余 2，6 除以 3 余 0；能被 2 整除余 0 就是偶数。"
+  },
+  {
+   "id": "py52",
+   "type": "fill",
+   "src": "原第52题",
+   "stem": "已知 pets = ['dog', 'cat', 'dog', 'goldfish', 'cat', 'rabbit', 'cat']。执行 while 'cat' in pets: pets.remove('cat') 之后，再执行 print(pets)，输出是 ____ 。",
+   "answer": [
+    "['dog', 'dog', 'goldfish', 'rabbit']"
+   ],
+   "explain": "while 循环直到把所有 cat 删干净才停，剩下的按原顺序排列，跑一遍即可。"
+  },
+  {
+   "id": "py53",
+   "type": "fill",
+   "src": "原第53题",
+   "stem": "在函数定义 def make_pizza(*toppings): 中，形参名前面的一个星号让 Python 创建一个名为 toppings 的 ____ ，其中包含函数收到的所有值；教材还提到用于收集任意数量位置实参的通用形参名是 ____ 。",
+   "answer": [
+    "元组",
+    "args"
+   ],
+   "explain": "前空靠理解：*形参把收到的值打包成元组；后空 args 是约定俗成的通用名，属死记。"
+  },
+  {
+   "id": "py54",
+   "type": "fill",
+   "src": "原第54题",
+   "stem": "在函数定义 def greet_user(username): 中，变量 username 称为 ____ ；在函数调用 greet_user('jesse') 中，值 'jesse' 称为 ____ 。",
+   "answer": [
+    "形参",
+    "实参"
+   ],
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py55",
+   "type": "fill",
+   "src": "原第55题",
+   "stem": "要向函数传递列表的副本而不是原始列表，从而让函数所做的修改丝毫不影响原始列表，需要在函数调用中给列表名加上的切片表示法是 ____ （连同方括号一起填写）。",
+   "answer": [
+    "[:]"
+   ],
+   "explain": "传副本就是加切片 [:]，简单知识，会用即可。"
+  },
+  {
+   "id": "py56",
+   "type": "fill",
+   "src": "原第56题",
+   "stem": "只导入模块中的特定函数，其通用语法是： ____  module_name  ____  function_name。请依次填写这两个关键字。",
+   "answer": [
+    "from",
+    "import"
+   ],
+   "explain": "from 模块 import 函数，是最基本的导入语法。"
+  },
+  {
+   "id": "py57",
+   "type": "fill",
+   "src": "原第57题",
+   "stem": "在面向对象编程中，我们编写表示现实世界中的事物和情景的类，并基于这些类来创建对象。根据类来创建对象称为 ____ ，这样得到的对象称为类的 ____ 。",
+   "answer": [
+    "实例化",
+    "实例"
+   ],
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py58",
+   "type": "fill",
+   "src": "原第58题",
+   "stem": "在导入时给类或模块指定别名所使用的关键字是 ____ 。例如 from electric_car import ElectricCar as EC，此后创建实例就可以写成 my_leaf = EC('nissan', 'leaf', 2024)。",
+   "answer": [
+    "as"
+   ],
+   "explain": "起别名用 as，基本语法。"
+  },
+  {
+   "id": "py59",
+   "type": "fill",
+   "src": "原第59题",
+   "stem": "在子类的 __init__() 方法中，用于调用父类 __init__() 方法、从而让子类实例包含父类所有属性的特殊函数是 ____ 。父类也称为 ____ ，该函数名正由此得名。",
+   "answer": [
+    "super",
+    "超类"
+   ],
+   "explain": "super() 的用法靠理解；“父类也称超类”是术语，属死记。"
+  },
+  {
+   "id": "py60",
+   "type": "fill",
+   "src": "原第60题",
+   "stem": "要大致计算一个文本文件包含多少个单词，可对存储文件内容的字符串调用 ____ 方法，它默认以 ____ 为分隔符把字符串分拆成多个部分，再对返回的列表调用 len() 即可。",
+   "answer": [
+    "split",
+    "空白"
+   ],
+   "explain": "split() 默认按空白把字符串拆成单词列表，再 len() 数个数，简单知识。"
+  },
+  {
+   "id": "py61",
+   "type": "fill",
+   "src": "原第61题",
+   "stem": "read_text() 在到达文件末尾时会返回一个空字符串，打印时会多显示一个空行。要在读取时就删除末尾的空白，可写成 contents = path.read_text(). ____ ()。这种先调用一个方法、再对其返回值调用另一个方法的做法，称为方法 ____ 调用。",
+   "answer": [
+    "rstrip",
+    "链式"
+   ],
+   "explain": "rstrip() 去尾部空白靠理解；“链式调用”是这种写法的名称，属死记。"
+  },
+  {
+   "id": "py62",
+   "type": "fill",
+   "src": "原第62题",
+   "stem": "要让程序在发生异常时保持静默、就像什么都没有发生一样继续运行，可在 except 代码块中使用 ____ 语句，它让 Python 什么都不做；这条语句还充当了 ____ ，提醒你在程序的这个地方什么都没有做，以后也许要在这里做些什么。",
+   "answer": [
+    "pass",
+    "占位符"
+   ],
+   "explain": "pass 什么都不做，理解即可；“占位符”是教材对它的说法，属死记。"
+  },
+  {
+   "id": "py63",
+   "type": "judge",
+   "src": "原第63题",
+   "stem": "只要在计算机上安装好 VS Code，无须任何额外配置，就能直接在其中编写和运行 Python 程序。",
+   "answer": "错",
+   "explain": "常识：装好编辑器还要装 Python 并配置解释器，所以是错的。"
+  },
+  {
+   "id": "py64",
+   "type": "judge",
+   "src": "原第64题",
+   "stem": "对字符串调用 removeprefix() 方法后，原始字符串保持不变，要保留删除前缀后的结果，必须把它赋给某个变量。",
+   "answer": "对",
+   "explain": "字符串是不可变的，方法只返回新字符串，不赋值保存就丢了。"
+  },
+  {
+   "id": "py65",
+   "type": "judge",
+   "src": "原第65题",
+   "stem": "在 Python 中执行 0.2 + 0.1 会得到 0.30000000000000004，这说明 Python 的浮点数运算存在缺陷，编程时应尽量避免使用浮点数。",
+   "answer": "错",
+   "explain": "浮点误差是几乎所有语言用二进制存小数的通例，不是 Python 的缺陷，也没法“避免使用”。"
+  },
+  {
+   "id": "py66",
+   "type": "judge",
+   "src": "原第66题",
+   "stem": "如果把变量名 message 在定义处和使用处都错误地拼写成 mesage，这个程序仍然能够成功运行。",
+   "answer": "对",
+   "explain": "变量名只是个名字，前后拼写一致，Python 分不清它“本该”怎么拼。"
+  },
+  {
+   "id": "py67",
+   "type": "judge",
+   "src": "原第67题",
+   "stem": "使用 del 语句把某个元素从列表中删除后，仍然可以继续访问和使用这个被删除的值。",
+   "answer": "错",
+   "explain": "del 删了就是删了，值不再存在；想删后还用得先用 pop() 或提前存好。"
+  },
+  {
+   "id": "py68",
+   "type": "judge",
+   "src": "原第68题",
+   "stem": "对列表调用 sort() 方法后，列表元素的排列顺序被永久修改，再也无法恢复到原来的排列顺序。",
+   "answer": "对",
+   "explain": "sort() 直接改原列表且不留副本，所以顺序回不去；sorted() 才不改原列表。"
+  },
+  {
+   "id": "py69",
+   "type": "judge",
+   "src": "原第69题",
+   "stem": "在编写 for 循环时，与列表中每个值相关联的临时变量可以指定任意名称，但教材建议使用能描述单个列表元素的有意义的名称，例如 for cat in cats。",
+   "answer": "对",
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py70",
+   "type": "judge",
+   "src": "原第70题",
+   "stem": "要遍历列表的部分元素，必须先用切片创建一个新的变量，不能直接在 for 语句中使用切片。",
+   "answer": "错",
+   "explain": "for 语句里可以直接写切片，如 for value in values[:3]:，不必先建变量。"
+  },
+  {
+   "id": "py71",
+   "type": "judge",
+   "src": "原第71题",
+   "stem": "元组是不可变的，因此不能像列表那样使用 for 循环遍历其中的所有值。",
+   "answer": "错",
+   "explain": "不可变说的是不能改元素，遍历读取完全可以，for 照样能用。"
+  },
+  {
+   "id": "py72",
+   "type": "judge",
+   "src": "原第72题",
+   "stem": "虽然不能修改元组中的元素，但可以给存储元组的变量重新赋一个新的元组，这样做是合法的。",
+   "answer": "对",
+   "explain": "不能改的是元组内容，变量本身可以改指向另一个元组。"
+  },
+  {
+   "id": "py73",
+   "type": "judge",
+   "src": "原第73题",
+   "stem": "Python 要求 if-elif 结构后面必须有一个 else 代码块，否则会报语法错误。",
+   "answer": "错",
+   "explain": "else 是可选的收尾，没有它只是所有条件不满足时什么都不做。"
+  },
+  {
+   "id": "py74",
+   "type": "judge",
+   "src": "原第74题",
+   "stem": "布尔表达式与条件测试是两个不同的概念：条件测试的结果为 True 或 False，而布尔表达式的结果是一个数值。",
+   "answer": "错",
+   "explain": "说法说反了：布尔表达式的结果就是 True 或 False，不是数值。"
+  },
+  {
+   "id": "py75",
+   "type": "judge",
+   "src": "原第75题",
+   "stem": "在 if-elif-else 结构中，可以根据需要使用任意数量的 elif 代码块。",
+   "answer": "对",
+   "explain": "elif 想加几个加几个，Python 依次往下查。"
+  },
+  {
+   "id": "py76",
+   "type": "judge",
+   "src": "原第76题",
+   "stem": "要确定某个特定的值不在列表中，可使用关键字 not in。例如当 user 的值不在列表 banned_users 中时，条件测试 user not in banned_users 返回 True。",
+   "answer": "对",
+   "explain": "not in 就是“不在其中”，不在就返回 True，与 in 正好相反。"
+  },
+  {
+   "id": "py77",
+   "type": "judge",
+   "src": "原第77题",
+   "stem": "使用 del 语句从字典中删除某个键值对后，被删除的值仍然可以通过原来的键重新访问到。",
+   "answer": "错",
+   "explain": "键值对整个被删，再用原键访问只会报 KeyError。"
+  },
+  {
+   "id": "py78",
+   "type": "judge",
+   "src": "原第78题",
+   "stem": "可以在字典中嵌套字典，例如把用户名作为外层字典的键，把包含该用户的名、姓和居住地的字典作为与之关联的值。",
+   "answer": "对",
+   "explain": "字典的值可以是任何对象，当然包括另一个字典。"
+  },
+  {
+   "id": "py79",
+   "type": "judge",
+   "src": "原第79题",
+   "stem": "字典是一种动态结构，可以随时在其中添加键值对；将字典打印出来或遍历其元素时，元素的排列顺序与其添加顺序相同。",
+   "answer": "对",
+   "explain": "字典能随时增删，且按插入顺序排列，简单知识。"
+  },
+  {
+   "id": "py80",
+   "type": "judge",
+   "src": "原第80题",
+   "stem": "如果在 while 循环中遗漏了让循环变量递增的代码行（如 x += 1），条件测试将始终为 True，导致循环没完没了地运行；遇到这种情况可以按 Ctrl + C 结束。",
+   "answer": "对",
+   "explain": "变量不变、条件永远成立，就是无限循环；Ctrl+C 是通用的中断办法。"
+  },
+  {
+   "id": "py81",
+   "type": "judge",
+   "src": "原第81题",
+   "stem": "教材建议：要在遍历列表的同时修改这个列表，应该使用 for 循环，因为 for 循环能够自动跟踪列表中的元素。",
+   "answer": "错",
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py82",
+   "type": "judge",
+   "src": "原第82题",
+   "stem": "紧跟在函数定义后面的注释称为文档字符串，它通常前后分别用三个双引号引起，能够包含多行；Python 在为程序中的函数生成文档时会查找它。",
+   "answer": "对",
+   "explain": "文档字符串的定义本身就是简单知识：三引号、可多行、写在定义开头。"
+  },
+  {
+   "id": "py83",
+   "type": "judge",
+   "src": "原第83题",
+   "stem": "教材推荐在使用并非自己编写的大型模块时，优先采用 from module_name import * 的写法，因为它最简洁。",
+   "answer": "错",
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py84",
+   "type": "judge",
+   "src": "原第84题",
+   "stem": "在结合使用函数和 while True 循环请用户输入时，只需在循环的最后统一提供一次退出途径即可，不必在每次提示用户输入时都检查退出值。",
+   "answer": "错",
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py85",
+   "type": "judge",
+   "src": "原第85题",
+   "stem": "教材建议：项目一开始就应当把每个类都拆分到独立的模块中，绝不要先在一个文件里完成所有工作。",
+   "answer": "错",
+   "explain": "死记题，记住答案即可。"
+  },
+  {
+   "id": "py86",
+   "type": "judge",
+   "src": "原第86题",
+   "stem": "可以按需求根据一个类创建任意数量的实例，每个实例都是独立的、有自己的一组属性；要调用实例的方法，需指定实例名和想调用的方法，并用句点分隔。",
+   "answer": "对",
+   "explain": "实例互相独立、方法用“实例.方法()”调用，都是定义层面的事。"
+  },
+  {
+   "id": "py87",
+   "type": "judge",
+   "src": "原第87题",
+   "stem": "教材认为，对现实世界的建模方法存在唯一正确的标准答案，初学者应当努力找出那个唯一正确的类划分方式。",
+   "answer": "错",
+   "explain": "怎么划分成类取决于你怎么看问题，没有唯一标准答案，这是理念，理解即可。"
+  },
+  {
+   "id": "py88",
+   "type": "judge",
+   "src": "原第88题",
+   "stem": "当一个类继承另一个类时，将自动获得后者的所有属性和方法；原有的类称为父类，新类称为子类，子类还可以定义自己的属性和方法。",
+   "answer": "对",
+   "explain": "这就是继承的定义：自动获得父类的全部，还能再加自己的。"
+  },
+  {
+   "id": "py89",
+   "type": "judge",
+   "src": "原第89题",
+   "stem": "在读取文本文件时，Python 将其中的所有文本都解释为字符串；如果读取的是数并且要将其作为数值使用，就必须用 int() 或 float() 进行转换。",
+   "answer": "对",
+   "explain": "读文件读到的都是字符串，“42”是文字不是数，要算就得先转换。"
+  },
+  {
+   "id": "py90",
+   "type": "judge",
+   "src": "原第90题",
+   "stem": "在分析多个文件时使用 try-except 代码块有两个重要的优点：一是避免用户看到 traceback，二是让程序可以继续分析能够找到的其他文件。",
+   "answer": "对",
+   "explain": "道理能想通：一个文件出错不崩全场、也不把报错甩给用户看。"
+  },
+  {
+   "id": "py91",
+   "type": "judge",
+   "src": "原第91题",
+   "stem": "由于内存方面的限制，教材中用来读取三行文件的那段代码无法用于包含 100 万位圆周率的大型文件，必须改写成逐块读取的专用程序。",
+   "answer": "错",
+   "explain": "教材正是拿那段代码逐行读百万位圆周率文件的，并不需要改写，所以说法错误。"
+  }
+ ],
+ "db": [
+  {
+   "id": "db-关系规范化-单选1",
+   "type": "single",
+   "src": "关系规范化 · 单选第1题",
+   "stem": "关系模式选课（学号，课程号，名次），若每一名学生每门课程有一定的名次，每门课程每一名次只有一名学生，则以下叙述正确的是（ ）",
+   "options": [
+    "（学号，课程号）和（学号，名次）都可以作为候选键",
+    "只有（学号，课程号）可以作为候选键",
+    "关系模式是第三范式",
+    "关系模式是第二范式"
+   ],
+   "explain": "先找候选键：（学号，课程号）能定名次，（课程号，名次）能定学号；三个属性全是主属性、没有非主属性，就不存在部分依赖和传递依赖，至少是 3NF。A 错在把（学号，名次）当候选键。",
+   "answer": 2
+  },
+  {
+   "id": "db-关系规范化-单选2",
+   "type": "single",
+   "src": "关系规范化 · 单选第2题",
+   "stem": "一个关系模式 Took(sID, name, courseNum, title)，表示学生选课情况，其中属性有学生ID（sID，唯一标识每个学生）和学生姓名（name），课程号（courseNum，唯一标识每门课程）和课程名（title），下面哪项是 Took 关系中所有的函数依赖：",
+   "options": [
+    "sID -> courseNum",
+    "sID -> name, courseNum -> title",
+    "name -> sID, title -> courseNum",
+    "courseNum -> sID"
+   ],
+   "explain": "谁唯一标识谁，谁就决定谁的描述属性：sID 唯一标识学生，所以决定 name；courseNum 唯一标识课程，所以决定 title。照这个逻辑推即可。",
+   "answer": 1
+  },
+  {
+   "id": "db-关系规范化-单选3",
+   "type": "single",
+   "src": "关系规范化 · 单选第3题",
+   "stem": "设计不好的关系模式可能存在哪些问题（ ）",
+   "options": [
+    "数据冗余大、更新异常、插入异常、删除异常",
+    "不可重复读、读脏数据，丢失更新",
+    "更新异常、插入异常、删除异常",
+    "不可重复读、读数据，丢失修改"
+   ],
+   "explain": "规范化就是冲着这些病去的：冗余大必然带来更新、插入、删除异常，四个要凑齐。B、D 说的是事务并发的问题（脏读、丢失更新），别混。",
+   "answer": 0
+  },
+  {
+   "id": "db-关系规范化-单选4",
+   "type": "single",
+   "src": "关系规范化 · 单选第4题",
+   "stem": "在关系模式 R(A,B,C)，存在函数依赖集 {A->C, C->B}，则关系模式 R 最高可达几范式？",
+   "options": [
+    "1NF",
+    "2NF",
+    "3NF",
+    "BCNF"
+   ],
+   "explain": "码是 A。C 由 A 直接决定，B 靠 C 中转，是传递依赖，进不了 3NF；码是单属性，不存在部分依赖，所以最高 2NF。",
+   "answer": 1
+  },
+  {
+   "id": "db-关系规范化-单选6",
+   "type": "single",
+   "src": "关系规范化 · 单选第6题",
+   "stem": "关系模式 R(A,B,C,D,E) 的函数依赖有 A,B -> C 和 C,D -> E。如果 A、B 和 D 每个最多有三个不同的取值，则 E 最多有多少个不同的取值？",
+   "options": [
+    "27",
+    "9",
+    "3",
+    "81"
+   ],
+   "explain": "E 由 (C,D) 决定，C 由 (A,B) 决定。A、B 各 3 种取值，C 最多 3x3=9 种；再配上 D 的 3 种，(C,D) 最多 27 种组合，所以 E 最多 27 个不同值。",
+   "answer": 0
+  },
+  {
+   "id": "db-关系规范化-单选7",
+   "type": "single",
+   "src": "关系规范化 · 单选第7题",
+   "stem": "（ ）用来改造关系模式，通过分解关系模式来消除其中不合适的数据依赖，以解决插入异常、删除异常、更新异常和数据冗余问题。",
+   "options": [
+    "关系规范化理论",
+    "E-R 模型",
+    "逻辑模型",
+    "数据库设计"
+   ],
+   "explain": "题干描述的正是规范化理论的用途：分解模式、消除不合适的数据依赖。E-R 模型是概念设计工具，干的不是这件事。",
+   "answer": 0
+  },
+  {
+   "id": "db-关系规范化-单选9",
+   "type": "single",
+   "src": "关系规范化 · 单选第9题",
+   "stem": "关系模式 SC(Sno, Cno, Grade) 中，三个属性分别表示学号，课程号和成绩，其中 (Sno,Cno) 是主键，下面函数依赖不正确的是",
+   "options": [
+    "(Sno,Cno) -> Sno",
+    "(Sno,Cno) -> Cno",
+    "Sno -> Grade",
+    "(Sno,Cno) -> Grade"
+   ],
+   "explain": "成绩必须由学号和课程号共同决定：同一个学生不同课成绩不同，单靠 Sno 定不了 Grade，所以 C 不成立；其余都是主键决定一切的平凡依赖。",
+   "answer": 2
+  },
+  {
+   "id": "db-关系规范化-单选10",
+   "type": "single",
+   "src": "关系规范化 · 单选第10题",
+   "stem": "在关系 Std(Sno, Sdept, Mname) 中，三个属性分别表示学号，所在系，系主任姓名，如果有下面的函数依赖：Sno -> Sdept，Sdept -> Mname，则称 Mname（ ）于 Sno",
+   "options": [
+    "传递函数依赖",
+    "完全函数依赖",
+    "部分函数依赖",
+    "直接函数依赖"
+   ],
+   "explain": "Mname 不是 Sno 直接决定的，而是经 Sdept 中转才依赖 Sno，这正是传递函数依赖的定义套用。",
+   "answer": 0
+  },
+  {
+   "id": "db-关系规范化-单选12",
+   "type": "single",
+   "src": "关系规范化 · 单选第12题",
+   "stem": "如果一个关系模式 R 的所有属性都是不可分的基本数据项，则 R 满足（ ）",
+   "options": [
+    "1NF",
+    "2NF",
+    "3NF",
+    "4NF"
+   ],
+   "explain": "1NF 的门槛就一条：每个属性都是不可分的基本数据项。满足这一条就至少是 1NF。",
+   "answer": 0
+  },
+  {
+   "id": "db-关系规范化-单选13",
+   "type": "single",
+   "src": "关系规范化 · 单选第13题",
+   "stem": "若关系模式 R 属于 1NF，并且每一个非主属性都完全函数依赖于 R 的码，则 R 满足（ ）",
+   "options": [
+    "1NF",
+    "2NF",
+    "3NF",
+    "BCNF"
+   ],
+   "explain": "1NF 加上非主属性完全依赖于码（即消除部分依赖），正是 2NF 的定义。",
+   "answer": 1
+  },
+  {
+   "id": "db-关系规范化-单选14",
+   "type": "single",
+   "src": "关系规范化 · 单选第14题",
+   "stem": "关系模式 R 属于 1NF，且不存在非主属性对码的传递函数依赖，则 R 是（ ）",
+   "options": [
+    "1NF",
+    "2NF",
+    "3NF",
+    "BCNF"
+   ],
+   "explain": "1NF 再消除非主属性对码的传递依赖，正是 3NF 的定义。",
+   "answer": 2
+  },
+  {
+   "id": "db-关系规范化-单选15",
+   "type": "single",
+   "src": "关系规范化 · 单选第15题",
+   "stem": "判断对关系模式的一个分解是否与原关系模式等价的标准（ ）",
+   "options": [
+    "无损连接和保持函数依赖",
+    "不存在数据冗余大和更新异常",
+    "不存在数据冗余大、插入异常、删除异常和更新异常",
+    "满足 3NF"
+   ],
+   "explain": "分解等价看两点：连接回去不丢信息也不多信息（无损连接）、原来的函数依赖还都在（保持函数依赖）。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据库设计-单选1",
+   "type": "single",
+   "src": "数据库设计 · 单选第1题",
+   "stem": "下面给出数据模型中，ER 模型属于（ ）模型",
+   "options": [
+    "物理",
+    "逻辑",
+    "概念",
+    "关系"
+   ],
+   "explain": "概念模型面向现实世界、独立于任何具体 DBMS；ER 正是画给人看的现实世界模型，所以属于概念模型。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据库设计-单选13",
+   "type": "single",
+   "src": "数据库设计 · 单选第13题",
+   "stem": "关于实体和属性的描述不正确的是（ ）",
+   "options": [
+    "一个实体包含若干属性",
+    "属性不能再分",
+    "每个实体都有一个实体标识符",
+    "一个属性可以属于多个实体"
+   ],
+   "explain": "属性依附于它所描述的实体型，不存在一个属性同时属于多个实体，所以 D 错；B 属性不能再分是教材原话，是对的。",
+   "answer": 3
+  },
+  {
+   "id": "db-数据库设计-单选14",
+   "type": "single",
+   "src": "数据库设计 · 单选第14题",
+   "stem": "关于联系描述不正确的是（ ）",
+   "options": [
+    "联系在 ER 图中用菱形框表示",
+    "联系在 ER 图中是动词",
+    "联系不可能有属性",
+    "联系是实体间的联系"
+   ],
+   "explain": "联系本身可以有属性，比如选课联系上就有成绩，所以 C 联系不可能有属性是错的。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据库设计-单选15",
+   "type": "single",
+   "src": "数据库设计 · 单选第15题",
+   "stem": "关于 E-R 图向关系模型的转换原则，描述不正确的是（ ）",
+   "options": [
+    "一个实体转换为一个关系模式，实体的属性就是关系的属性，实体的标识符就是关系的主码",
+    "1:n 联系，在 n 方加入 1 方的主键作为外键，同时将联系本身的属性也加入 n 方",
+    "1:n 联系，在 1 方加入 n 方的主键作为外键，同时将联系本身的属性也加入 1 方",
+    "m:n 联系转换为一个关系模式，该关系模式包含联系双方的主码及联系本身的属性，联系双方的主码合作为主码，其各自又为外码"
+   ],
+   "explain": "1:n 联系的转换规则是把外键加到 n 方（多的一方）；C 把外键加到 1 方，方向反了，所以 C 不正确。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据更新-单选1",
+   "type": "single",
+   "src": "数据更新 · 单选第1题",
+   "stem": "SQL 语言中，删除一个表的命令是（ ）",
+   "options": [
+    "DELETE",
+    "DROP",
+    "CLEAR",
+    "REMOVE"
+   ],
+   "explain": "删整张表（连结构带数据一起没）用 DROP；DELETE 只删表里的行，表结构还在。",
+   "answer": 1
+  },
+  {
+   "id": "db-数据更新-单选2",
+   "type": "single",
+   "src": "数据更新 · 单选第2题",
+   "stem": "DELETE 语句是（ ）语句",
+   "options": [
+    "DDL",
+    "DCL",
+    "DQL",
+    "DML"
+   ],
+   "explain": "按操作对象分：动数据（增删改查）是 DML，动结构是 DDL。DELETE 删的是数据行，所以是 DML。",
+   "answer": 3
+  },
+  {
+   "id": "db-数据更新-单选3",
+   "type": "single",
+   "src": "数据更新 · 单选第3题",
+   "stem": "下面选项中，用于删除表中数据的关键字是（ ）",
+   "options": [
+    "ALTER",
+    "DROP",
+    "DELETE",
+    "UPDATE"
+   ],
+   "explain": "删表中数据（行）用 DELETE；DROP 删整表，UPDATE 是改数据，ALTER 是改结构。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据更新-单选4",
+   "type": "single",
+   "src": "数据更新 · 单选第4题",
+   "stem": "在执行添加数据时，出现 Field 'name' doesn't have a default value 错误，可能导致错误的原因是（ ）",
+   "options": [
+    "INSERT 语句出现了语法问题",
+    "name 字段没有指定默认值，且添加了 NOT NULL 约束",
+    "name 字段指定了默认值",
+    "name 字段指定了默认值，且添加了 NOT NULL 约束"
+   ],
+   "explain": "报错直译就是 name 字段没有默认值。插入时没给它值、它又被 NOT NULL 约束不许为空，三点对上就是 B。",
+   "answer": 1
+  },
+  {
+   "id": "db-数据更新-单选5",
+   "type": "single",
+   "src": "数据更新 · 单选第5题",
+   "stem": "下列用于更新的 SQL 语句中，正确的是（ ）",
+   "options": [
+    "UPDATE user SET id = u001;",
+    "UPDATE user(id,username values(' u001','jack');",
+    "UPDATE user SET id = 'u001',username='jack';",
+    "UPDATE INTO user SET id = 'u001',username='jack';"
+   ],
+   "explain": "UPDATE 语法：UPDATE 表 SET 列=值，字符串值要加引号，多个列用逗号分隔，也没有 INTO。逐项排除得 C。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据更新-单选6",
+   "type": "single",
+   "src": "数据更新 · 单选第6题",
+   "stem": "下列选项中，关于 SQL 语句 TRUNCATE TABLE USER; 的作用解释正确的是（ ）",
+   "options": [
+    "查询 user 表中所有的数据",
+    "与 DELETE FROM user; 工作原理完全一样",
+    "先删除 user 表，并再次创建 user 表",
+    "删除 user 表"
+   ],
+   "explain": "这是平台给的解释：TRUNCATE 在 MySQL 里的实现是先把表删掉再按原结构重建，所以数据全清、速度快，与 DELETE 逐行删除的原理不同（B 错），删的也不是表本身（D 错）。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据查询-单选1",
+   "type": "single",
+   "src": "数据查询 · 单选第1题",
+   "stem": "有表 song(id,song_name,album,play_count,fav_count) 分别表示歌曲的主键 id、歌曲名、专辑名、播放次数和收藏次数，以下与 order by 相关的 SQL 错误的是：",
+   "options": [
+    "select * from song order by play_count asc;",
+    "select * from song order by (play_count + fav_count) asc;",
+    "select * from song order by fav_count desc where play_count > 5;",
+    "select * from song order by id,play_count asc,fav_count desc;"
+   ],
+   "explain": "子句顺序是固定的：WHERE 必须在 ORDER BY 之前。C 把 where 写到了 order by 后面，所以错。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据查询-单选2",
+   "type": "single",
+   "src": "数据查询 · 单选第2题",
+   "stem": "以下关于 distinct 的描述，正确的是：",
+   "options": [
+    "distinct 的作用是分组",
+    "distinct 的查询结果一定是从小到大排序的",
+    "distinct 可以和函数结合使用，如 count(distinct col)",
+    "sql 语句里使用了 distinct，就不能使用 group by 或者 order by"
+   ],
+   "explain": "distinct 是去重，还能和函数合用，如 count(distinct col)；它不是分组（那是 GROUP BY），也不自带排序。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据查询-单选3",
+   "type": "single",
+   "src": "数据查询 · 单选第3题",
+   "stem": "一个班级有 n 个学生，每个学生有 m 门课程的成绩，假设成绩表结构为（学生 id，课程，成绩），要查询出总成绩最高的前 k 名学生，不需要用到的 SQL 关键字有：",
+   "options": [
+    "HAVING",
+    "ORDER BY",
+    "SUM",
+    "GROUP BY"
+   ],
+   "explain": "思路：按学生分组 (GROUP BY) 求总分 (SUM)，再按总分排序 (ORDER BY) 取前 k 名，全程没有对分组结果再筛选，用不到 HAVING。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据查询-单选4",
+   "type": "single",
+   "src": "数据查询 · 单选第4题",
+   "stem": "某聚合函数 func() 的调用语法正确的是：",
+   "options": [
+    "select col1 from tbl group by col1 having func(col2) > b;",
+    "select func(col1),col2 from tbl;",
+    "select func(col1),col2 from tbl group by col1;",
+    "select * from tbl where func(col1) > b;"
+   ],
+   "explain": "聚合函数不能出现在 WHERE 里（D 错，那是分组前的筛选，还没算出聚合值）；聚合条件要写在 HAVING 里，所以 A 对。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据查询-单选5",
+   "type": "single",
+   "src": "数据查询 · 单选第5题",
+   "stem": "计算 10 天之后时间的 sql 语句是：",
+   "options": [
+    "select NOW() - 10 DAY",
+    "select NOW() + INTERVAL 10 DAY",
+    "select NOW() INTERVAL - 10 DAY",
+    "select NOW() + 10 DAY"
+   ],
+   "explain": "MySQL 里日期加减必须用 INTERVAL 关键字：NOW() + INTERVAL 10 DAY，其余写法都不成立。",
+   "answer": 1
+  },
+  {
+   "id": "db-数据查询-单选6",
+   "type": "single",
+   "src": "数据查询 · 单选第6题",
+   "stem": "以下关于 distinct 的描述，正确的是：",
+   "options": [
+    "distinct 的作用是分组",
+    "distinct 的查询结果一定是从小到大排序的",
+    "distinct 可以和函数结合使用，如 count(distinct col)",
+    "sql 语句里使用了 distinct，就不能使用 group by 或者 order by"
+   ],
+   "explain": "与单选第 2 题完全重复的一道题：distinct 去重、可与函数合用 count(distinct col)。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据查询-单选7",
+   "type": "single",
+   "src": "数据查询 · 单选第7题",
+   "stem": "下面这个语句有什么问题？SELECT * FROM Orders WHERE OrderID = (SELECT OrderID FROM OrderItems WHERE ItemQty > 50)",
+   "options": [
+    "= 应该改成 IN",
+    "子查询不应该用圆括号括起",
+    "子查询中 OrderID 应该用 * 代替",
+    "上面所有都不正确"
+   ],
+   "explain": "子查询可能返回多个 OrderID，用 = 只能和单个值比较，会出错；要用 IN 表示在集合之中。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据查询-单选8",
+   "type": "single",
+   "src": "数据查询 · 单选第8题",
+   "stem": "数据库查询语句 SELECT 由多个子句构成，（ ）子句将查询结果按照指定字段的值进行分组。",
+   "options": [
+    "ORDER BY",
+    "LIMIT",
+    "GROUP BY",
+    "DISTINCT"
+   ],
+   "explain": "把行按字段值分组的是 GROUP BY；ORDER BY 是排序，LIMIT 是取行数，DISTINCT 是去重，各管一件事。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据查询-单选9",
+   "type": "single",
+   "src": "数据查询 · 单选第9题",
+   "stem": "WHERE 子句用于指定（ ）",
+   "options": [
+    "查询结果的分组条件",
+    "查询结果的统计方式",
+    "查询结果的排序条件",
+    "查询结果的筛选条件"
+   ],
+   "explain": "WHERE 就是写筛选条件的；分组条件是 HAVING，排序条件是 ORDER BY。",
+   "answer": 3
+  },
+  {
+   "id": "db-数据查询-单选10",
+   "type": "single",
+   "src": "数据查询 · 单选第10题",
+   "stem": "在子查询语句中，下面子句（ ）用于将查询结果插入到另一张表中。",
+   "options": [
+    "GROUP BY",
+    "INSERT",
+    "WHERE",
+    "DISTINCT"
+   ],
+   "explain": "把查询结果插入另一张表靠的是 INSERT INTO ... SELECT 结构，所以选 INSERT。",
+   "answer": 1
+  },
+  {
+   "id": "db-数据查询-单选11",
+   "type": "single",
+   "src": "数据查询 · 单选第11题",
+   "stem": "集合函数（ ）可对指定字段求平均值",
+   "options": [
+    "SUM",
+    "AVG",
+    "MIN",
+    "MAX"
+   ],
+   "explain": "求平均值是 AVG；SUM 求和、MIN 最小、MAX 最大，四个函数分工固定。",
+   "answer": 1
+  },
+  {
+   "id": "db-数据查询-单选12",
+   "type": "single",
+   "src": "数据查询 · 单选第12题",
+   "stem": "子查询的结果不止一个值时，可以使用的运算符是（ ）",
+   "options": [
+    "IN",
+    "LIKE",
+    "=",
+    ">"
+   ],
+   "explain": "结果是一组值时用 IN，表示属于这个集合；= 只能比较单个值。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据查询-单选13",
+   "type": "single",
+   "src": "数据查询 · 单选第13题",
+   "stem": "EXISTS 子查询的返回值是（ ）",
+   "options": [
+    "数值类型",
+    "字符串类型",
+    "日期和时间类型",
+    "逻辑类型（布尔类型）"
+   ],
+   "explain": "EXISTS 只问子查询有没有结果：有就是真，没有就是假，所以返回逻辑（布尔）类型。",
+   "answer": 3
+  },
+  {
+   "id": "db-数据查询-单选14",
+   "type": "single",
+   "src": "数据查询 · 单选第14题",
+   "stem": "执行下面 SQL 语句：SELECT 学号，姓名 FROM 学生 LIMIT 2,2; 查询结果（ ）",
+   "options": [
+    "返回两行数据，分别是第 1 行和第 2 行",
+    "返回两行数据，分别是第 2 行和第 3 行",
+    "返回两行数据，分别是第 3 行和第 4 行",
+    "返回 2 行数据，分别是第 4 行和第 5 行"
+   ],
+   "explain": "LIMIT 2,2 中第一个 2 是偏移量：跳过前 2 行，再取 2 行，所以是第 3、4 行。",
+   "answer": 2
+  },
+  {
+   "id": "db-索引和视图-单选1",
+   "type": "single",
+   "src": "索引和视图 · 单选第1题",
+   "stem": "以下关于索引的叙述正确的是",
+   "options": [
+    "MySQL 支持多种索引：BTree 索引，Hash 索引，位图索引",
+    "索引是用来提高查询的效率",
+    "为了提高数据库的查询效率，应该对每个字段建立索引",
+    "MySQL 数据库里面主键不能保证唯一性，需要单独建唯一索引才能保证唯一性"
+   ],
+   "explain": "索引的本职就是提高查询效率。C 错在每个字段都建索引会拖慢写入；D 错在主键本身就保证唯一；A 的位图索引不是 MySQL 支持的。",
+   "answer": 1
+  },
+  {
+   "id": "db-权限-单选4",
+   "type": "single",
+   "src": "权限 · 单选第4题",
+   "stem": "用户 test 在 192.168.1.12 上有查询权限，在 192.168.1.% 上有增删改查权限，那么 test 在 192.168.1.12 上连接数据库，它的权限是",
+   "options": [
+    "增删改",
+    "查询",
+    "增删改查",
+    "所有权限"
+   ],
+   "explain": "MySQL 匹配账号时按最具体的主机优先：192.168.1.12 是精确地址，比 192.168.1.% 通配更具体，所以只拿到那条记录里的查询权限。",
+   "answer": 1
+  },
+  {
+   "id": "db-关系规范化-单选5",
+   "type": "single",
+   "src": "关系规范化 · 单选第5题",
+   "stem": "若关系 R 的属性集 A 函数决定 R 中的所有其他属性，则 A 为关系的一个（ ）",
+   "options": [
+    "主键",
+    "超键",
+    "候选键",
+    "外键"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 2
+  },
+  {
+   "id": "db-关系规范化-单选8",
+   "type": "single",
+   "src": "关系规范化 · 单选第8题",
+   "stem": "设关系模式 R(U)，U 是一个属性全集，X 和 Y 是 U 的子集。若对于 R(U) 的任意一个可能的关系 r，r 中不可能存在两个元组在 X 上的属性值相等，而在 Y 上的属性值不等。则称 X 函数确定 Y，记作（ ）",
+   "options": [
+    "X -> Y",
+    "Y -> X",
+    "Y 函数依赖于 X",
+    "X 决定 Y"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 0
+  },
+  {
+   "id": "db-关系规范化-单选11",
+   "type": "single",
+   "src": "关系规范化 · 单选第11题",
+   "stem": "设 K 为关系模式 R(U) 中的属性或属性组合，若（ ），则 K 称为 R 的一个候选码 (Candidate Key)",
+   "options": [
+    "K -> U",
+    "K 完全函数依赖于 U",
+    "K 部分函数依赖于 U",
+    "X -> Y"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 1
+  },
+  {
+   "id": "db-数据库设计-单选2",
+   "type": "single",
+   "src": "数据库设计 · 单选第2题",
+   "stem": "在数据库的概念设计中，最常用的工具是（ ）",
+   "options": [
+    "面向对象模型",
+    "物理模型",
+    "实体联系模型",
+    "逻辑模型"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据库设计-单选3",
+   "type": "single",
+   "src": "数据库设计 · 单选第3题",
+   "stem": "下面哪项，不是 ER 模型的组成元素",
+   "options": [
+    "实体",
+    "联系",
+    "属性",
+    "关系"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 3
+  },
+  {
+   "id": "db-数据库设计-单选4",
+   "type": "single",
+   "src": "数据库设计 · 单选第4题",
+   "stem": "数据库设计的步骤，按照前后顺序包括（ ）",
+   "options": [
+    "需求分析阶段、概念结构设计阶段、逻辑结构设计阶段、数据库物理设计阶段、数据库实施阶段、数据库运行和维护阶段",
+    "需求分析阶段、逻辑结构设计阶段、概念结构设计阶段、数据库物理设计阶段、数据库实施阶段、数据库运行和维护阶段",
+    "需求分析阶段、逻辑结构设计阶段、概念结构设计阶段、数据库运行和维护阶段",
+    "需求分析阶段、逻辑结构设计阶段、概念结构设计阶段、数据库实施阶段、数据库运行和维护阶段"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据库设计-单选5",
+   "type": "single",
+   "src": "数据库设计 · 单选第5题",
+   "stem": "设计局部 ER 图的步骤是（ ）",
+   "options": [
+    "识别实体、识别联系、分配属性",
+    "识别实体、消除冲突、分配属性",
+    "识别实体、识别联系、消除冲突",
+    "识别实体、识别联系、合并联系"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据库设计-单选6",
+   "type": "single",
+   "src": "数据库设计 · 单选第6题",
+   "stem": "E-R 模型，对应的中文名字是（ ）",
+   "options": [
+    "实体联系模型",
+    "面向对象模型",
+    "UML 模型",
+    "逻辑模型"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据库设计-单选7",
+   "type": "single",
+   "src": "数据库设计 · 单选第7题",
+   "stem": "在 ER 模型中，实体用哪种图形表示？",
+   "options": [
+    "矩形",
+    "菱形",
+    "椭圆",
+    "直线"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据库设计-单选8",
+   "type": "single",
+   "src": "数据库设计 · 单选第8题",
+   "stem": "在 ER 模型中，联系用哪种图形表示？",
+   "options": [
+    "矩形",
+    "菱形",
+    "椭圆",
+    "直线"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 1
+  },
+  {
+   "id": "db-数据库设计-单选9",
+   "type": "single",
+   "src": "数据库设计 · 单选第9题",
+   "stem": "在 ER 模型中，属性用哪种图形表示？",
+   "options": [
+    "矩形",
+    "菱形",
+    "椭圆",
+    "直线"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 2
+  },
+  {
+   "id": "db-数据库设计-单选10",
+   "type": "single",
+   "src": "数据库设计 · 单选第10题",
+   "stem": "在 ER 图中，实体名、属性名和联系名分别是什么词（ ）",
+   "options": [
+    "名词、名词和动词",
+    "动词、名词和名词",
+    "名词、动词和名词",
+    "动词、动词和名词"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据库设计-单选11",
+   "type": "single",
+   "src": "数据库设计 · 单选第11题",
+   "stem": "在 ER 图中，每个实体都有一个属性能唯一地标识每一个实体，这个属性叫做（ ）",
+   "options": [
+    "实体标识符",
+    "主属性",
+    "候选码",
+    "码"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据库设计-单选12",
+   "type": "single",
+   "src": "数据库设计 · 单选第12题",
+   "stem": "在 ER 图中，必须标记出联系的类型，二元联系的类型包括 1:1、1:n 和（ ）三种",
+   "options": [
+    "1:1",
+    "1:n",
+    "n:1",
+    "m:n"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 3
+  },
+  {
+   "id": "db-数据库设计-单选16",
+   "type": "single",
+   "src": "数据库设计 · 单选第16题",
+   "stem": "对数据库经常性的维护工作主要是由（ ）完成",
+   "options": [
+    "数据库管理员（DBA）",
+    "数据库设计人员",
+    "数据库开发人员",
+    "程序员"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 0
+  },
+  {
+   "id": "db-权限-单选1",
+   "type": "single",
+   "src": "权限 · 单选第1题",
+   "stem": "MySQL 权限信息存储在哪个数据库中",
+   "options": [
+    "information_schema",
+    "mysql",
+    "performance_schema",
+    "user"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 1
+  },
+  {
+   "id": "db-权限-单选2",
+   "type": "single",
+   "src": "权限 · 单选第2题",
+   "stem": "下面几个表中，不属于权限表的有哪些",
+   "options": [
+    "db",
+    "user",
+    "host",
+    "servers"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 2
+  },
+  {
+   "id": "db-权限-单选3",
+   "type": "single",
+   "src": "权限 · 单选第3题",
+   "stem": "MySQL 最细粒度的权限是",
+   "options": [
+    "行级",
+    "表级",
+    "列级",
+    "库级"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 2
+  },
+  {
+   "id": "db-权限-单选5",
+   "type": "single",
+   "src": "权限 · 单选第5题",
+   "stem": "当客户端应用程序连接到 MySQL 服务器时，MySQL 权限系统的验证流程包括两个阶段，按顺序为：",
+   "options": [
+    "(1) 连接验证 (2) 权限验证",
+    "(1) 权限验证 (2) 连接验证",
+    "(1) 连接验证 (2) 用户验证",
+    "(1) 用户验证 (2) 连接验证"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": 0
+  },
+  {
+   "id": "db-数据查询-多选15",
+   "type": "multi",
+   "src": "数据查询 · 多选第15题",
+   "stem": "能被 select * from tbl where col like '%b%c%' 查询出来的条件有：",
+   "options": [
+    "ecbd",
+    "abcde",
+    "cdde",
+    "eedbe"
+   ],
+   "explain": "模式 %b%c% 的意思是：先出现 b、后面再出现 c，中间任意。abcde 里 b 后面有 c，符合。D 项按截图字面 eedbe 里没有 c，与平台答案对不上，存疑，见文末提示。",
+   "answer": [
+    1,
+    3
+   ]
+  },
+  {
+   "id": "db-数据查询-多选16",
+   "type": "multi",
+   "src": "数据查询 · 多选第16题",
+   "stem": "有表 song(id,song_name,album,play_count,fav_count) 分别表示歌曲的主键 id、歌曲名、专辑名、播放次数和收藏次数，要求查询超过两首歌的专辑与其歌曲数，并且按专辑名排序；有同学给出如下 sql 语句：select id,count(*) from song order by album group by album having count(*)>2; 这个 sql 错的地方是：",
+   "options": [
+    "order by 后面跟 group by 语句",
+    "album 没有出现在 select 语句中",
+    "在 having 条件中使用了 count(*)",
+    "这个 sql 语句没有错误"
+   ],
+   "explain": "错两处：子句顺序应是先 GROUP BY 后 ORDER BY，A 把顺序写反了；题目要求输出专辑名，但 select 里只有 id 和 count(*)，album 没出现在 select 中 (B)。HAVING 里用 count(*) 本来就是对的。",
+   "answer": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "db-数据查询-多选17",
+   "type": "multi",
+   "src": "数据查询 · 多选第17题",
+   "stem": "在用户订单表里查询出最近一个月订单总金额超过 1000 元的用户，需要用到哪些关键字：",
+   "options": [
+    "GROUP BY",
+    "ORDER BY",
+    "HAVING",
+    "SUM"
+   ],
+   "explain": "按用户分组 (GROUP BY) 汇总金额 (SUM)，再对汇总结果筛超过 1000 (HAVING)；不需要排序，用不到 ORDER BY。",
+   "answer": [
+    0,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "db-索引和视图-多选2",
+   "type": "multi",
+   "src": "索引和视图 · 多选第2题",
+   "stem": "视图的作用有哪些",
+   "options": [
+    "视图可以屏蔽掉下层具体的表结构，能有提高数据的安全性",
+    "视图只是一种逻辑对象，他本身并不存储具体的数据",
+    "视图只能做查询不能做变更，不用关心视图的写权限",
+    "在 MySQL 里删除视图会将视图关联的数据一并删掉"
+   ],
+   "explain": "视图是虚拟表：能屏蔽底层表结构、提高安全性 (A)，本身只存定义不存数据 (B)。C 错在有写权限时视图可以更新数据；D 错在删视图只是删定义，不动实际数据。",
+   "answer": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "db-权限-多选6",
+   "type": "multi",
+   "src": "权限 · 多选第6题",
+   "stem": "下面几个语句中属于权限管理的语句是",
+   "options": [
+    "grant select on *.* to jeffrey@'localhost'",
+    "revoke all on *.* from jeffrey@'localhost'",
+    "create user jeffrey@'localhost'",
+    "drop user jeffrey@'localhost'"
+   ],
+   "explain": "按平台口径四个都算权限管理：GRANT 授权、REVOKE 回收权限、CREATE USER 建账号、DROP USER 删账号，账号的建删也是权限管理的一部分。",
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "db-权限-多选7",
+   "type": "multi",
+   "src": "权限 · 多选第7题",
+   "stem": "下面可以对用户 jeffrey 授权 192.168.1 网段 db1 的查询权限的是",
+   "options": [
+    "grant select on db1.* to jeffrey@'192.168.1'",
+    "grant select on db1.* to jeffrey@'192.168.1.%'",
+    "grant select on db1.* to jeffrey@'192.168.1.0/24'",
+    "grant select on db1.* to jeffrey@'192.168.1.*'"
+   ],
+   "explain": "表示网段要用通配符 % (B) 或网络号加掩码长度的写法 (C)；A 只写 192.168.1 不是完整主机写法，D 的 * 不是 MySQL 的通配符。",
+   "answer": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "db-权限-多选8",
+   "type": "multi",
+   "src": "权限 · 多选第8题",
+   "stem": "下面对用户权限描述正确的是：",
+   "options": [
+    "授权时指定 with grant option，那么被授权用户将可以对别的用户授权任何权限",
+    "用户无法更改自己的密码，只能通过管理账号更改",
+    "如果用户有查询所有数据库的权限，那么用户表 user 中该用户 Select_priv 字段值为 Y",
+    "可以使用 show grants 来查询当前会话权限"
+   ],
+   "explain": "A 错在 WITH GRANT OPTION 只能把自己拥有的权限授出去，不是任何权限；B 错在用户可以改自己的密码。所以只剩 C、D。",
+   "answer": [
+    2,
+    3
+   ]
+  },
+  {
+   "id": "db-权限-多选10",
+   "type": "multi",
+   "src": "权限 · 多选第10题",
+   "stem": "数据库地址为 192.168.1.11，在本地通过 ip 和端口去连接，即 mysql -h192.168.1.11 -P3306 -utest -ptest 连接数据库，下面的哪些授权方式可以授权这个连接？",
+   "options": [
+    "grant usage on *.* to test@'127.0.0.1' identified by 'test';",
+    "grant select on *.* to test@'192.168.1.11' identified by 'test';",
+    "grant select on *.* to test@'localhost' identified by 'test';",
+    "grant usage on *.* to test@'192.168.1.%' identified by 'test';"
+   ],
+   "explain": "连接走的是 TCP/IP，来源主机是 192.168.1.11：localhost 只认本地套接字连接、127.0.0.1 是另一个主机名，都不匹配；精确 IP (B) 和网段通配 192.168.1.% (D) 才匹配得上。",
+   "answer": [
+    1,
+    3
+   ]
+  },
+  {
+   "id": "db-权限-多选11",
+   "type": "multi",
+   "src": "权限 · 多选第11题",
+   "stem": "MySQL 提供了适用于不同情境和不同层次操作的三种权限，包括",
+   "options": [
+    "管理权限",
+    "数据库权限",
+    "数据库对象权限",
+    "连接权限"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "db-权限-多选12",
+   "type": "multi",
+   "src": "权限 · 多选第12题",
+   "stem": "当用户试图连接到 MySQL 服务器时，服务器会按顺序检查以下哪两点以决定接收或拒绝这个连接，其中任何一点检查失败，都会导致服务器拒绝连接。",
+   "options": [
+    "凭证检查，包括身份标识和正确的密码",
+    "锁定检查，检查帐户是否被锁定",
+    "网络是否通畅",
+    "服务是否启动"
+   ],
+   "explain": "死记题，记住答案即可。",
+   "answer": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "db-权限-多选9",
+   "type": "multi",
+   "src": "权限 · 多选第9题",
+   "stem": "select id from db1.t1; 关于该 sql 权限校验流程，下面说法正确的是",
+   "options": [
+    "mysql 首先会在 db 权限表中校验用户在数据库 db1 中是否有查询权限",
+    "如果用户没有查询 t1 表的表级权限，那么最后还会校验用户在 db1.t1 表上是否有 id 字段的查询权限",
+    "mysql 首先会在 user 权限表中校验用户是否有所有库的查询权限",
+    "mysql 首先会在 table_priv 权限表中校验用户是否有 db1.t1 表的查询权限"
+   ],
+   "explain": "校验顺序 user 表 -> db 表 -> tables_priv 表 -> columns_priv 表，这个顺序本身要记（死记的一半）；但先全局后局部、逐级细化的逻辑能帮你推（理解的一半）。所以先查 user (C)，表级没有再查列级 (B)。",
+   "answer": [
+    1,
+    2
+   ]
+  }
+ ]
+};
+const BANKNAMES = { python: "Python", db: "数据库" };
+const MODES = [
+  { id:"random", name:"随机刷题", desc:"全题库随机顺序，答完立刻看对错和解析。" },
+  { id:"order",  name:"顺序刷题", desc:"按原题号一道道来，答完立刻看对错和解析。" },
+  { id:"exam",   name:"考试模式", desc:"随机抽 20 道，中途不给对错，做完统一出分，错题进错题本。" },
+  { id:"wrong",  name:"错题重刷", desc:"只刷错题本里的题，答对自动移出。" },
+];
+let store = { stats:{}, wrong:{} };
+try { const s = localStorage.getItem("lhp_quiz_v1"); if (s) store = JSON.parse(s); } catch(e) {}
+function save(){ try { localStorage.setItem("lhp_quiz_v1", JSON.stringify(store)); } catch(e) {} }
+function statsOf(b){ if(!store.stats[b]) store.stats[b] = {answered:0, correct:0}; return store.stats[b]; }
+function wrongOf(b){ if(!store.wrong[b]) store.wrong[b] = []; return store.wrong[b]; }
+
+let selBank = "python", selMode = "random";
+function persist(){
+  try {
+    if (!S){ localStorage.removeItem("lhp_quiz_session"); return; }
+    const resumeIdx = (S.cur && S.cur.locked) ? S.idx + 1 : S.idx;
+    localStorage.setItem("lhp_quiz_session", JSON.stringify({
+      bank: S.bank, mode: S.mode,
+      ids: S.list.map(q=> q.id),
+      idx: resumeIdx,
+      correct: S.correct,
+      log: S.log.map(x=> ({ id: x.q.id, ua: x.ua, right: x.right }))
+    }));
+  } catch(e) {}
+}
+function loadSaved(){
+  try { const s = localStorage.getItem("lhp_quiz_session"); return s ? JSON.parse(s) : null; } catch(e) { return null; }
+}
+function clearSaved(){ try { localStorage.removeItem("lhp_quiz_session"); } catch(e) {} }
+let S = null; // session
+
+const $ = id => document.getElementById(id);
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function norm(s){ return String(s).trim().toLowerCase().replace(/\s+/g,""); }
+const NO_SHUFFLE = /以上|都对|都不|都正确|都错误|均对|均不/;
+
+function renderHome(){
+  const bc = $("bankChips"); bc.innerHTML = "";
+  Object.keys(BANKS).forEach(b=>{
+    const c = document.createElement("button");
+    c.className = "chip" + (b===selBank ? " on" : "");
+    c.textContent = BANKNAMES[b] + "（" + BANKS[b].length + " 题）";
+    c.onclick = ()=>{ selBank = b; renderHome(); };
+    bc.appendChild(c);
+  });
+  const st = statsOf(selBank), wr = wrongOf(selBank);
+  $("bankStats").innerHTML =
+    "<span>已答 <b>" + st.answered + "</b></span>" +
+    "<span>正确率 <b>" + (st.answered ? Math.round(st.correct/st.answered*100) : 0) + "%</b></span>" +
+    "<span>错题本 <b>" + wr.length + "</b> 道</span>";
+  const mc = $("modeChips"); mc.innerHTML = "";
+  MODES.forEach(m=>{
+    const c = document.createElement("button");
+    c.className = "chip" + (m.id===selMode ? " on" : "");
+    c.textContent = m.name;
+    if (m.id==="wrong" && wrongOf(selBank).length===0) { c.disabled = true; c.textContent = "错题重刷（暂无错题）"; }
+    c.onclick = ()=>{ selMode = m.id; renderHome(); };
+    mc.appendChild(c);
+  });
+  $("modeDesc").textContent = MODES.find(m=>m.id===selMode).desc;
+  const sv = loadSaved();
+  if (sv && sv.idx < sv.ids.length){
+    $("contCard").classList.remove("hidden");
+    $("contDesc").textContent = BANKNAMES[sv.bank] + " · " + MODES.find(m=>m.id===sv.mode).name + " · 已刷 " + sv.idx + " / " + sv.ids.length + " 题";
+  } else {
+    $("contCard").classList.add("hidden");
+  }
+  if (selMode==="wrong" && wrongOf(selBank).length===0) selMode = "random";
+}
+
+function start(){
+  const all = BANKS[selBank];
+  let list;
+  if (selMode==="random") list = shuffle(all);
+  else if (selMode==="order") list = all.slice();
+  else if (selMode==="wrong") list = shuffle(all.filter(q=> wrongOf(selBank).includes(q.id)));
+  else list = shuffle(all).slice(0, Math.min(20, all.length));
+  if (!list.length) return;
+  S = { bank: selBank, mode: selMode, list, idx: 0, correct: 0, log: [], cur: null };
+  $("home").classList.add("hidden"); $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  persist();
+  next();
+}
+
+function buildOptions(q){
+  // returns display list [{text, orig}]
+  let disp = q.options.map((t,i)=>({ text:t, orig:i }));
+  if (!q.options.some(t=> NO_SHUFFLE.test(t))) disp = shuffle(disp);
+  return disp;
+}
+
+function next(){
+  if (S.idx >= S.list.length) return finish();
+  persist();
+  const q = S.list[S.idx];
+  const cur = { q, sel: new Set(), disp: null, locked: false };
+  S.cur = cur;
+  $("qProg").textContent = "第 " + (S.idx+1) + " / " + S.list.length + " 题";
+  $("qSrc").textContent = q.src;
+  $("qBar").style.width = (S.idx / S.list.length * 100) + "%";
+  $("qType").textContent = { single:"单选题", multi:"多选题", fill:"填空题", judge:"判断题" }[q.type];
+  $("qStem").textContent = q.stem;
+  const body = $("qBody"); body.innerHTML = "";
+  $("qFb").className = "fb"; $("qFb").innerHTML = "";
+  $("submitBtn").classList.remove("hidden"); $("nextBtn").classList.add("hidden"); $("skipBtn").classList.remove("hidden");
+
+  if (q.type==="single" || q.type==="multi"){
+    cur.disp = buildOptions(q);
+    cur.disp.forEach((o, di)=>{
+      const d = document.createElement("div");
+      d.className = "opt"; d.dataset.di = di;
+      d.innerHTML = "<span class='L'>" + "ABCD"[di] + "</span><span>" + esc(o.text) + "</span>";
+      d.onclick = ()=>{
+        if (cur.locked) return;
+        if (q.type==="single"){ cur.sel.clear(); cur.sel.add(di); }
+        else { cur.sel.has(di) ? cur.sel.delete(di) : cur.sel.add(di); }
+        body.querySelectorAll(".opt").forEach(el=> el.classList.toggle("sel", cur.sel.has(+el.dataset.di)));
+      };
+      body.appendChild(d);
+    });
+  } else if (q.type==="judge"){
+    ["对","错"].forEach(v=>{
+      const d = document.createElement("div");
+      d.className = "opt"; d.dataset.v = v;
+      d.innerHTML = "<span>" + v + "</span>";
+      d.onclick = ()=>{
+        if (cur.locked) return;
+        cur.sel.clear(); cur.sel.add(v);
+        body.querySelectorAll(".opt").forEach(el=> el.classList.toggle("sel", el.dataset.v===v));
+      };
+      body.appendChild(d);
+    });
+  } else if (q.type==="fill"){
+    q.answer.forEach((_, i)=>{
+      const inp = document.createElement("input");
+      inp.className = "fillin"; inp.placeholder = "第 " + (i+1) + " 空"; inp.dataset.i = i;
+      inp.autocomplete = "off";
+      body.appendChild(inp);
+    });
+  }
+}
+
+function collectAnswer(){
+  const { q, sel } = S.cur;
+  if (q.type==="single") return sel.size ? S.cur.disp[[...sel][0]].orig : null;
+  if (q.type==="multi") return sel.size ? [...sel].map(di=> S.cur.disp[di].orig).sort((a,b)=>a-b) : null;
+  if (q.type==="judge") return sel.size ? [...sel][0] : null;
+  if (q.type==="fill"){
+    const vals = [...document.querySelectorAll(".fillin")].map(i=> i.value);
+    return vals.some(v=> !v.trim()) ? null : vals;
+  }
+}
+function isRight(q, ua){
+  if (ua === null || ua === undefined) return false;
+  if (q.type==="single") return ua === q.answer;
+  if (q.type==="multi") return JSON.stringify(ua) === JSON.stringify(q.answer);
+  if (q.type==="judge") return ua === q.answer;
+  if (q.type==="fill") return q.answer.every((p,i)=> norm(p) === norm(ua[i]));
+}
+function rightText(q){
+  if (q.type==="single") return "ABCD"[q.answer] + ". " + q.options[q.answer];
+  if (q.type==="multi") return q.answer.map(i=> "ABCD"[i] + ". " + q.options[i]).join("；");
+  if (q.type==="judge") return q.answer;
+  return q.answer.join("；");
+}
+function userText(q, ua){
+  if (ua === null || ua === undefined) return "（未答）";
+  if (q.type==="single") return "ABCD"[ua] + ". " + q.options[ua];
+  if (q.type==="multi") return ua.map(i=> "ABCD"[i] + ". " + q.options[i]).join("；");
+  if (q.type==="judge") return ua;
+  return ua.join("；");
+}
+function record(q, right){
+  const st = statsOf(S.bank); st.answered++; if (right) st.correct++;
+  const w = wrongOf(S.bank), i = w.indexOf(q.id);
+  if (!right && i<0) w.push(q.id);
+  if (right && i>=0) w.splice(i,1);
+  save();
+}
+
+$("submitBtn").onclick = ()=>{
+  const cur = S.cur, q = cur.q;
+  const ua = collectAnswer();
+  if (ua === null){ alert("先把这题答完再提交"); return; }
+  const right = isRight(q, ua);
+  S.log.push({ q, ua, right });
+  if (right) S.correct++;
+  if (S.mode === "exam"){
+    S.idx++; next(); return;
+  }
+  cur.locked = true;
+  record(q, right);
+  persist();
+  // paint
+  if (q.type==="single" || q.type==="multi"){
+    document.querySelectorAll("#qBody .opt").forEach(el=>{
+      const di = +el.dataset.di, orig = cur.disp[di].orig;
+      const isAns = q.type==="single" ? orig===q.answer : q.answer.includes(orig);
+      el.classList.add("lock");
+      if (isAns) el.classList.add("right");
+      else if (cur.sel.has(di)) el.classList.add("wrong");
+    });
+  } else if (q.type==="judge"){
+    document.querySelectorAll("#qBody .opt").forEach(el=>{
+      el.classList.add("lock");
+      if (el.dataset.v === q.answer) el.classList.add("right");
+      else if (cur.sel.has(el.dataset.v)) el.classList.add("wrong");
+    });
+  } else if (q.type==="fill"){
+    document.querySelectorAll(".fillin").forEach((inp, i)=>{
+      inp.disabled = true;
+      inp.classList.add(norm(inp.value) === norm(q.answer[i]) ? "right" : "wrong");
+    });
+  }
+  const fb = $("qFb");
+  fb.className = "fb show " + (right ? "ok" : "bad");
+  fb.innerHTML = "<div class='ans'>" + (right ? "答对了 ✓" : "答错了 ✗　正确答案：" + esc(rightText(q))) + "</div>" +
+                 "<div class='exp'>解析：" + esc(q.explain || "") + "</div>";
+  $("submitBtn").classList.add("hidden"); $("skipBtn").classList.add("hidden");
+  const nb = $("nextBtn");
+  nb.textContent = S.idx + 1 >= S.list.length ? "看结果" : "下一题";
+  nb.classList.remove("hidden");
+};
+$("skipBtn").onclick = ()=>{
+  const cur = S.cur;
+  if (cur.locked) return;
+  if (S.mode === "exam"){
+    S.log.push({ q: cur.q, ua: null, right: false });
+    S.idx++; next(); return;
+  }
+  if (S.idx >= S.list.length - 1){ alert("就剩这一道了，跳无可跳"); return; }
+  S.list.push(S.list.splice(S.idx, 1)[0]);
+  next();
+};
+$("nextBtn").onclick = ()=>{ S.idx++; next(); };
+$("quitBtn").onclick = ()=>{
+  if (S.mode==="exam" && S.log.length){ finish(); return; }
+  // 练习模式退出：保留进度，下次继续（不进 backHome 的清档）
+  S = null;
+  $("quiz").classList.add("hidden"); $("result").classList.add("hidden"); $("home").classList.remove("hidden");
+  renderHome();
+};
+$("contBtn").onclick = ()=>{
+  const sv = loadSaved(); if (!sv) return;
+  const byId = {}; BANKS[sv.bank].forEach(q=> byId[q.id] = q);
+  const list = sv.ids.map(id=> byId[id]).filter(Boolean);
+  if (!list.length || sv.idx >= list.length){ clearSaved(); renderHome(); return; }
+  S = { bank: sv.bank, mode: sv.mode, list, idx: sv.idx, correct: sv.correct || 0,
+        log: (sv.log || []).map(x=> ({ q: byId[x.id], ua: x.ua, right: x.right })).filter(x=> x.q), cur: null };
+  $("home").classList.add("hidden"); $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  next();
+};
+$("dropBtn").onclick = ()=>{ if (confirm("放弃上次的刷题进度？")){ clearSaved(); renderHome(); } };
+$("startBtn").onclick = start;
+$("againBtn").onclick = backHome;
+$("clearBtn").onclick = ()=>{ if (confirm("确定清空错题本和统计记录？")){ store = { stats:{}, wrong:{} }; save(); renderHome(); } };
+
+function backHome(){
+  S = null; clearSaved();
+  $("quiz").classList.add("hidden"); $("result").classList.add("hidden"); $("home").classList.remove("hidden");
+  renderHome();
+}
+function finish(){
+  clearSaved();
+  $("quiz").classList.add("hidden"); $("result").classList.remove("hidden");
+  const total = S.log.length, right = S.log.filter(x=>x.right).length;
+  if (S.mode === "exam"){
+    S.log.forEach(x=> record(x.q, x.right));
+    $("rScore").textContent = total ? Math.round(right/total*100) + " 分" : "";
+    $("rDesc").textContent = "考试模式 · 共 " + total + " 题，答对 " + right + " 题（按题数折算）";
+  } else {
+    $("rScore").textContent = right + " / " + total;
+    $("rDesc").textContent = (S.mode==="wrong" ? "错题重刷" : S.mode==="order" ? "顺序刷题" : "随机刷题") + " · 本次答对 " + right + " 题";
+  }
+  const wrongs = S.log.filter(x=> !x.right);
+  $("rReview").innerHTML = wrongs.length
+    ? "<h3 style='margin:14px 0 4px'>错题回顾（" + wrongs.length + "）</h3>" + wrongs.map(x=>
+        "<div class='review'><div class='q'>" + esc(x.q.stem) + "</div>" +
+        "<div>你的答案：" + esc(userText(x.q, x.ua)) + "</div>" +
+        "<div>正确答案：" + esc(rightText(x.q)) + "</div>" +
+        "<div>解析：" + esc(x.q.explain || "") + "</div></div>").join("")
+    : "<div class='scoredesc' style='margin-top:12px'>全对，漂亮。</div>";
+}
+renderHome();
+</script>
+</body>
+</html>
