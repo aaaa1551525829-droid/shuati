@@ -63,6 +63,11 @@
       <div class="stats" id="bankStats"></div>
     </div>
     <div class="card">
+      <h2>选题型（单项训练）</h2>
+      <div class="chips" id="typeSeg"></div>
+      <div class="sub">选"全部"就是混合刷；选单选/多选/填空/判断就是只练那一种题型。</div>
+    </div>
+    <div class="card">
       <h2>选模式</h2>
       <div class="chips" id="modeChips"></div>
       <div class="sub" id="modeDesc" style="margin:10px 0 0"></div>
@@ -2162,7 +2167,11 @@ function save(){ try { localStorage.setItem("lhp_quiz_v1", JSON.stringify(store)
 function statsOf(b){ if(!store.stats[b]) store.stats[b] = {answered:0, correct:0}; return store.stats[b]; }
 function wrongOf(b){ if(!store.wrong[b]) store.wrong[b] = []; return store.wrong[b]; }
 
-let selBank = "python", selMode = "random";
+let selBank = "python", selMode = "random", selType = "all";
+const TYPENAMES = { single: "单选题", multi: "多选题", fill: "填空题", judge: "判断题" };
+function poolOf(){
+  return BANKS[selBank].filter(q=> selType === "all" || q.type === selType);
+}
 function persist(){
   try {
     if (!S){ localStorage.removeItem("lhp_quiz_session"); return; }
@@ -2172,7 +2181,8 @@ function persist(){
       ids: S.list.map(q=> q.id),
       idx: resumeIdx,
       correct: S.correct,
-      log: S.log.map(x=> ({ id: x.q.id, ua: x.ua, right: x.right }))
+      type: selType,
+      log: S.log.map(x=> ({ id: x.q.id, ua: x.ua, right: x.right, uaTxt: x.uaTxt || null, ansTxt: x.ansTxt || null, letterMap: x.letterMap || null }))
     }));
   } catch(e) {}
 }
@@ -2211,11 +2221,26 @@ function renderHome(){
     c.onclick = ()=>{ selMode = m.id; renderHome(); };
     mc.appendChild(c);
   });
-  $("modeDesc").textContent = MODES.find(m=>m.id===selMode).desc;
+  const types = [];
+  BANKS[selBank].forEach(q=>{ if (!types.includes(q.type)) types.push(q.type); });
+  if (selType !== "all" && !types.includes(selType)) selType = "all";
+  $("typeSeg").innerHTML = "";
+  [["all", "全部"]].concat(types.map(t=> [t, TYPENAMES[t]])).forEach(([id, name])=>{
+    const n = id === "all" ? BANKS[selBank].length : BANKS[selBank].filter(q=> q.type === id).length;
+    const b = document.createElement("button");
+    b.className = "chip" + (selType === id ? " on" : "");
+    b.textContent = name + "（" + n + "）";
+    b.onclick = ()=>{ selType = id; renderHome(); };
+    $("typeSeg").appendChild(b);
+  });
+  $("modeDesc").textContent = MODES.find(m=>m.id===selMode).desc +
+    (selType === "all" ? "" : "（单项训练：仅" + TYPENAMES[selType] + "，共 " + poolOf().length + " 题）");
   const sv = loadSaved();
   if (sv && sv.idx < sv.ids.length){
     $("contCard").classList.remove("hidden");
-    $("contDesc").textContent = BANKNAMES[sv.bank] + " · " + MODES.find(m=>m.id===sv.mode).name + " · 已刷 " + sv.idx + " / " + sv.ids.length + " 题";
+    $("contDesc").textContent = BANKNAMES[sv.bank] + " · " + MODES.find(m=>m.id===sv.mode).name +
+      (sv.type && sv.type !== "all" ? " · " + (TYPENAMES[sv.type] || "") : "") +
+      " · 已刷 " + sv.idx + " / " + sv.ids.length + " 题";
   } else {
     $("contCard").classList.add("hidden");
   }
@@ -2223,7 +2248,7 @@ function renderHome(){
 }
 
 function start(){
-  const all = BANKS[selBank];
+  const all = poolOf();
   let list;
   if (selMode==="random") list = shuffle(all);
   else if (selMode==="order") list = all.slice();
@@ -2260,6 +2285,8 @@ function next(){
 
   if (q.type==="single" || q.type==="multi"){
     cur.disp = buildOptions(q);
+    cur.letterMap = {};
+    cur.disp.forEach((o, di)=>{ cur.letterMap["ABCD"[o.orig]] = "ABCD"[di]; });
     cur.disp.forEach((o, di)=>{
       const d = document.createElement("div");
       d.className = "opt"; d.dataset.di = di;
@@ -2311,6 +2338,23 @@ function isRight(q, ua){
   if (q.type==="judge") return ua === q.answer;
   if (q.type==="fill") return q.answer.every((p,i)=> norm(p) === norm(ua[i]));
 }
+function stemHasAttrs(stem){
+  return /(\(|\uFF08)[A-E](\s*[,\uFF0C]\s*[A-E])+(\)|\uFF09)/.test(stem) || /\bR\s*(\(|\uFF08)[A-E]/.test(stem);
+}
+function remapExplain(q, letterMap){
+  let ex = q.explain || "";
+  if (!letterMap || !ex || stemHasAttrs(q.stem)) return ex;
+  return ex.replace(/(?<![A-Za-z0-9_+])[A-D](?![A-Za-z0-9_+])/g, m => "\u0001" + (letterMap[m] || m) + "\u0002")
+           .replace(/\u0001/g, "").replace(/\u0002/g, "");
+}
+function dispAnsText(cur){
+  const q = cur.q;
+  return cur.disp.map((o, di)=> (q.type === "single" ? o.orig === q.answer : q.answer.includes(o.orig)) ? "ABCD"[di] + ". " + o.text : null)
+                 .filter(Boolean).join("；");
+}
+function dispUserText(cur){
+  return [...cur.sel].sort((a, b) => a - b).map(di => "ABCD"[di] + ". " + cur.disp[di].text).join("；");
+}
 function rightText(q){
   if (q.type==="single") return "ABCD"[q.answer] + ". " + q.options[q.answer];
   if (q.type==="multi") return q.answer.map(i=> "ABCD"[i] + ". " + q.options[i]).join("；");
@@ -2337,7 +2381,11 @@ $("submitBtn").onclick = ()=>{
   const ua = collectAnswer();
   if (ua === null){ alert("先把这题答完再提交"); return; }
   const right = isRight(q, ua);
-  S.log.push({ q, ua, right });
+  const isChoice = q.type === "single" || q.type === "multi";
+  S.log.push({ q, ua, right,
+    uaTxt: isChoice ? dispUserText(cur) : null,
+    ansTxt: isChoice ? dispAnsText(cur) : null,
+    letterMap: isChoice ? cur.letterMap : null });
   if (right) S.correct++;
   if (S.mode === "exam"){
     S.idx++; next(); return;
@@ -2368,8 +2416,8 @@ $("submitBtn").onclick = ()=>{
   }
   const fb = $("qFb");
   fb.className = "fb show " + (right ? "ok" : "bad");
-  fb.innerHTML = "<div class='ans'>" + (right ? "答对了 ✓" : "答错了 ✗　正确答案：" + esc(rightText(q))) + "</div>" +
-                 "<div class='exp'>解析：" + esc(q.explain || "") + "</div>";
+  fb.innerHTML = "<div class='ans'>" + (right ? "答对了 ✓" : "答错了 ✗　正确答案：" + esc(isChoice ? dispAnsText(cur) : rightText(q))) + "</div>" +
+                 "<div class='exp'>解析：" + esc(remapExplain(q, cur.letterMap)) + "</div>";
   $("submitBtn").classList.add("hidden"); $("skipBtn").classList.add("hidden");
   const nb = $("nextBtn");
   nb.textContent = S.idx + 1 >= S.list.length ? "看结果" : "下一题";
@@ -2379,7 +2427,9 @@ $("skipBtn").onclick = ()=>{
   const cur = S.cur;
   if (cur.locked) return;
   if (S.mode === "exam"){
-    S.log.push({ q: cur.q, ua: null, right: false });
+    const isC = cur.q.type === "single" || cur.q.type === "multi";
+    S.log.push({ q: cur.q, ua: null, right: false,
+      uaTxt: null, ansTxt: isC ? dispAnsText(cur) : null, letterMap: isC ? cur.letterMap : null });
     S.idx++; next(); return;
   }
   if (S.idx >= S.list.length - 1){ alert("就剩这一道了，跳无可跳"); return; }
@@ -2399,8 +2449,9 @@ $("contBtn").onclick = ()=>{
   const byId = {}; BANKS[sv.bank].forEach(q=> byId[q.id] = q);
   const list = sv.ids.map(id=> byId[id]).filter(Boolean);
   if (!list.length || sv.idx >= list.length){ clearSaved(); renderHome(); return; }
+  selType = sv.type || "all";
   S = { bank: sv.bank, mode: sv.mode, list, idx: sv.idx, correct: sv.correct || 0,
-        log: (sv.log || []).map(x=> ({ q: byId[x.id], ua: x.ua, right: x.right })).filter(x=> x.q), cur: null };
+        log: (sv.log || []).map(x=> ({ q: byId[x.id], ua: x.ua, right: x.right, uaTxt: x.uaTxt || null, ansTxt: x.ansTxt || null, letterMap: x.letterMap || null })).filter(x=> x.q), cur: null };
   $("home").classList.add("hidden"); $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
   next();
 };
@@ -2430,9 +2481,9 @@ function finish(){
   $("rReview").innerHTML = wrongs.length
     ? "<h3 style='margin:14px 0 4px'>错题回顾（" + wrongs.length + "）</h3>" + wrongs.map(x=>
         "<div class='review'><div class='q'>" + esc(x.q.stem) + "</div>" +
-        "<div>你的答案：" + esc(userText(x.q, x.ua)) + "</div>" +
-        "<div>正确答案：" + esc(rightText(x.q)) + "</div>" +
-        "<div>解析：" + esc(x.q.explain || "") + "</div></div>").join("")
+        "<div>你的答案：" + esc(x.uaTxt || userText(x.q, x.ua)) + "</div>" +
+        "<div>正确答案：" + esc(x.ansTxt || rightText(x.q)) + "</div>" +
+        "<div>解析：" + esc(remapExplain(x.q, x.letterMap)) + "</div></div>").join("")
     : "<div class='scoredesc' style='margin-top:12px'>全对，漂亮。</div>";
 }
 renderHome();
