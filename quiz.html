@@ -2160,6 +2160,7 @@ const MODES = [
   { id:"order",  name:"顺序刷题", desc:"按原题号一道道来，答完立刻看对错和解析。" },
   { id:"exam",   name:"考试模式", desc:"随机抽 20 道，中途不给对错，做完统一出分，错题进错题本。" },
   { id:"wrong",  name:"错题重刷", desc:"只刷错题本里的题，答对自动移出。" },
+  { id:"review", name:"背题模式", desc:"直接看题、正确答案和解析，一道道往下背，不答题、不计分。" },
 ];
 let store = { stats:{}, wrong:{} };
 try { const s = localStorage.getItem("lhp_quiz_v1"); if (s) store = JSON.parse(s); } catch(e) {}
@@ -2253,6 +2254,7 @@ function start(){
   if (selMode==="random") list = shuffle(all);
   else if (selMode==="order") list = all.slice();
   else if (selMode==="wrong") list = shuffle(all.filter(q=> wrongOf(selBank).includes(q.id)));
+  else if (selMode==="review") list = all.slice();
   else list = shuffle(all).slice(0, Math.min(20, all.length));
   if (!list.length) return;
   S = { bank: selBank, mode: selMode, list, idx: 0, correct: 0, log: [], cur: null };
@@ -2282,6 +2284,7 @@ function next(){
   const body = $("qBody"); body.innerHTML = "";
   $("qFb").className = "fb"; $("qFb").innerHTML = "";
   $("submitBtn").classList.remove("hidden"); $("nextBtn").classList.add("hidden"); $("skipBtn").classList.remove("hidden");
+  $("skipBtn").textContent = S.mode === "review" ? "上一题" : "不会，跳过这题";
 
   if (q.type==="single" || q.type==="multi"){
     cur.disp = buildOptions(q);
@@ -2318,6 +2321,33 @@ function next(){
       inp.autocomplete = "off";
       body.appendChild(inp);
     });
+  }
+  if (S.mode === "review"){
+    cur.locked = true;
+    if (q.type === "single" || q.type === "multi"){
+      document.querySelectorAll("#qBody .opt").forEach(el=>{
+        const orig = cur.disp[+el.dataset.di].orig;
+        el.classList.add("lock");
+        if (q.type === "single" ? orig === q.answer : q.answer.includes(orig)) el.classList.add("right");
+      });
+    } else if (q.type === "judge"){
+      document.querySelectorAll("#qBody .opt").forEach(el=>{
+        el.classList.add("lock");
+        if (el.dataset.v === q.answer) el.classList.add("right");
+      });
+    } else if (q.type === "fill"){
+      document.querySelectorAll(".fillin").forEach((inp, i)=>{
+        inp.value = q.answer[i]; inp.disabled = true; inp.classList.add("right");
+      });
+    }
+    const fb = $("qFb");
+    fb.className = "fb show ok";
+    fb.innerHTML = "<div class='ans'>正确答案：" + esc((q.type === "single" || q.type === "multi") ? dispAnsText(cur) : rightText(q)) + "</div>" +
+                   "<div class='exp'>解析：" + esc(remapExplain(q, cur.letterMap)) + "</div>";
+    $("submitBtn").classList.add("hidden");
+    const nb = $("nextBtn");
+    nb.textContent = S.idx + 1 >= S.list.length ? "背完了，回首页" : "下一题";
+    nb.classList.remove("hidden");
   }
 }
 
@@ -2425,6 +2455,10 @@ $("submitBtn").onclick = ()=>{
 };
 $("skipBtn").onclick = ()=>{
   const cur = S.cur;
+  if (S.mode === "review"){
+    if (S.idx > 0){ S.idx--; next(); } else alert("已经是第一题了");
+    return;
+  }
   if (cur.locked) return;
   if (S.mode === "exam"){
     const isC = cur.q.type === "single" || cur.q.type === "multi";
@@ -2466,6 +2500,7 @@ function backHome(){
   renderHome();
 }
 function finish(){
+  if (S.mode === "review"){ backHome(); return; }
   clearSaved();
   $("quiz").classList.add("hidden"); $("result").classList.remove("hidden");
   const total = S.log.length, right = S.log.filter(x=>x.right).length;
