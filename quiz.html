@@ -2196,7 +2196,14 @@ let S = null; // session
 const $ = id => document.getElementById(id);
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
-function norm(s){ return String(s).trim().toLowerCase().replace(/\s+/g,""); }
+function norm(s){
+  let t = String(s).trim().toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"')
+    .replace(/\uFF0C/g, ",").replace(/\uFF1B/g, ";").replace(/\uFF1A/g, ":").replace(/\u3001/g, ",")
+    .replace(/\s+/g, "");
+  while (t.length > 1 && ((t[0] === "[" && t[t.length-1] === "]") || (t[0] === "\u3010" && t[t.length-1] === "\u3011"))) t = t.slice(1, -1);
+  return t;
+}
 const NO_SHUFFLE = /以上|都对|都不|都正确|都错误|均对|均不/;
 
 function renderHome(){
