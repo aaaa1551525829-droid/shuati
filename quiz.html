@@ -31,20 +31,22 @@
   .opt{ display:flex; gap:10px; align-items:flex-start; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; cursor:pointer; font-size:15.5px; line-height:1.55; background:var(--card); }
   .opt .L{ font-weight:700; color:var(--muted); flex:none; }
   .opt.sel{ border-color:var(--accent); background:var(--sel); }
-  .opt.right{ border-color:var(--ok); background:var(--okbg); }
+  .opt.right{ border-color:var(--ok); background:var(--okbg); color:var(--ok); font-weight:700; }
+  .opt.right .L{ color:var(--ok); }
   .opt.wrong{ border-color:var(--bad); background:var(--badbg); }
   .opt.lock{ cursor:default; }
   .fillin{ width:100%; font-size:16px; padding:12px; border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--text); margin-bottom:10px; }
-  .fillin.right{ border-color:var(--ok); background:var(--okbg); }
+  .fillin.right{ border-color:var(--ok); background:var(--okbg); color:var(--ok); font-weight:700; }
   .fillin.wrong{ border-color:var(--bad); background:var(--badbg); }
   .fb{ border-radius:12px; padding:13px 14px; font-size:14.5px; line-height:1.6; margin-top:14px; display:none; }
   .fb.show{ display:block; }
   .fb.ok{ background:var(--okbg); }
   .fb.bad{ background:var(--badbg); }
-  .fb .ans{ font-weight:700; }
+  .fb .ans{ font-weight:700; color:var(--ok); }
   .fb .exp{ margin-top:6px; color:var(--text); opacity:.92; }
   .review{ border-top:1px solid var(--line); padding:12px 0; font-size:14.5px; line-height:1.6; }
   .review .q{ white-space:pre-wrap; }
+  .review .ans{ color:var(--ok); font-weight:700; }
   .score{ font-size:34px; font-weight:800; text-align:center; margin:8px 0 2px; }
   .scoredesc{ text-align:center; color:var(--muted); font-size:14px; margin-bottom:8px; }
   .hidden{ display:none !important; }
@@ -56,7 +58,7 @@
   <!-- 首页 -->
   <div id="home">
     <h1>刷题练习</h1>
-    <div class="sub">Python 91 题 · 数据库 68 题 ｜ 选项随机 ｜ 带解析 ｜ 错题本存本地</div>
+    <div class="sub">Python 91 题 · 数据库 136 题 ｜ 选项随机 ｜ 带解析 ｜ 错题本存本地</div>
     <div class="card">
       <h2>选科目</h2>
       <div class="chips" id="bankChips"></div>
@@ -1542,20 +1544,6 @@ const BANKS = {
    "answer": 1
   },
   {
-   "id": "db-数据查询-单选6",
-   "type": "single",
-   "src": "数据查询 · 单选第6题",
-   "stem": "以下关于 distinct 的描述，正确的是：",
-   "options": [
-    "distinct 的作用是分组",
-    "distinct 的查询结果一定是从小到大排序的",
-    "distinct 可以和函数结合使用，如 count(distinct col)",
-    "sql 语句里使用了 distinct，就不能使用 group by 或者 order by"
-   ],
-   "explain": "与单选第 2 题完全重复的一道题：distinct 去重、可与函数合用 count(distinct col)。",
-   "answer": 2
-  },
-  {
    "id": "db-数据查询-单选7",
    "type": "single",
    "src": "数据查询 · 单选第7题",
@@ -2151,6 +2139,978 @@ const BANKS = {
     1,
     2
    ]
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选1",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第1题",
+   "stem": "以下哪种数据类型最适合存储生日等数据信息：如，2015-07-09",
+   "options": [
+    "DATE",
+    "INT/BIGINT",
+    "VARCHAR/CHAR",
+    "TIMESTAMP/DATETIME"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选2",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第2题",
+   "stem": "VARCHAR一定比CHAR节省空间",
+   "options": [
+    "√",
+    "×"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选3",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第3题",
+   "stem": "float/double是精确的数据类型，不会出现数据丢失的问题",
+   "options": [
+    "√",
+    "×"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选4",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第4题",
+   "stem": "MySQL中，下面哪种数据类型适合表示工资，价格类的值？",
+   "options": [
+    "int",
+    "money",
+    "double",
+    "decimal"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选5",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第5题",
+   "stem": "以下哪种数据类型最适合存储订单时间等数据信息：如，2015-07-09 12:12:23",
+   "options": [
+    "date",
+    "int",
+    "varchar",
+    "datetime"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选6",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第6题",
+   "stem": "下列哪种不属于日期时间类型",
+   "options": [
+    "date",
+    "time",
+    "varchar",
+    "timestamp"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选7",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第7题",
+   "stem": "下列哪种不属于整数类型",
+   "options": [
+    "int",
+    "bigint",
+    "tinyint",
+    "char"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选8",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第8题",
+   "stem": "关于数据类型的auto_increment属性的描述不正确的是",
+   "options": [
+    "auto_increment属性表示自动增加",
+    "一个表最多只能有一列为auto_increment",
+    "auto_increment属性列应定义为not null,primary key或unique",
+    "一个表可以有两列为auto_increment"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选9",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第9题",
+   "stem": "DECIMAL(5)表示：",
+   "options": [
+    "5位整数",
+    "小数位数为5位",
+    "5位小数",
+    "长度为5个字节的小数"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选10",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第10题",
+   "stem": "下列哪种数据对象是最基本的数据对象,是存放数据的实体?",
+   "options": [
+    "表",
+    "触发器",
+    "视图",
+    "存储过程"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选11",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第11题",
+   "stem": "下列关于主键（primary key）描述错误的是",
+   "options": [
+    "primary key 是唯一索引,其包含的所有列必须被定义为not null",
+    "一个表只能有一个primary key",
+    "主键可以包含多列,此时不能在列定义中使用primary key关键字去创建主键,必须使用单独的primary key(column1,column2.....)子句定义主键",
+    "主键可以包含多列,此时只要在其包含的每列定义中都使用primary key关键字即可"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选12",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第12题",
+   "stem": "下列（）不能作为MySQL数据库名。",
+   "options": [
+    "minisoft",
+    "mingrisoft_01",
+    "com$com",
+    "20170609"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选13",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第13题",
+   "stem": "下列（）语句不是数据定义语句",
+   "options": [
+    "CREATE",
+    "DROP",
+    "GRANT",
+    "ALTER"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选14",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第14题",
+   "stem": "下列（）语句可以用于查看服务器中的所有数据库名称",
+   "options": [
+    "show database;",
+    "show databases",
+    "show engines;",
+    "show engine;"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选15",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第15题",
+   "stem": "下面关于数据类型的选择方法描述错误的是（）",
+   "options": [
+    "选择最小的可用类型，如果值永远不超过127则使用TINYINT比INT好",
+    "对于完全是数字的，可以选择整数类型",
+    "浮点类型用于可能具有小数部分的数",
+    "以上都不对"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选16",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第16题",
+   "stem": "UNIQUE唯一索引的作用是（）",
+   "options": [
+    "保证各行在该索引上的值不能为NULL",
+    "保证各行在该索引上的值都不能重复",
+    "保证唯一索引不能被删除",
+    "保证参加唯一索引的各列，不能再参加其他的索引"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选17",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第17题",
+   "stem": "创建数据表时，使用（）语句",
+   "options": [
+    "ALTER TABLE",
+    "CREATE TABLE",
+    "CREATE DATABASE",
+    "ALTER DATABASE"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选18",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第18题",
+   "stem": "下列（）不是MySQL常用的数据类型",
+   "options": [
+    "INT",
+    "VARCHAR",
+    "CHAR",
+    "MONEY"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选19",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第19题",
+   "stem": "要删除数据库中已经存在的表，使用（）语句",
+   "options": [
+    "CREATE TABLE",
+    "ALTER TABLE",
+    "DROP TABLE",
+    "DROP DATABASE"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选20",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第20题",
+   "stem": "在MySQL中，非空约束可以通过（）关键字定义",
+   "options": [
+    "NOT NULL",
+    "DEFAULT",
+    "CHECK",
+    "UNIQUE"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选21",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第21题",
+   "stem": "下面（）语句可能用于将db_library数据库作为当前默认数据库",
+   "options": [
+    "CREATE DATABASE db_library;",
+    "USE db_library;",
+    "SHOW db_library;",
+    "SELECT db_library;"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选22",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第22题",
+   "stem": "在MySQL中，默认值约束可以通过（）关键字定义",
+   "options": [
+    "NOT NULL",
+    "DEFAULT",
+    "CHECK",
+    "UNIQUE"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-单选23",
+   "type": "single",
+   "src": "数据库和表（数据类型约束） · 单选第23题",
+   "stem": "在MySQL中，唯一约束可以通过（）关键字定义",
+   "options": [
+    "NOT NULL",
+    "DEFAULT",
+    "CHECK",
+    "UNIQUE"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-多选24",
+   "type": "multi",
+   "src": "数据库和表（数据类型约束） · 多选第24题",
+   "stem": "INT/BIGINT之间的区别有哪些",
+   "options": [
+    "两者的存储范围不一样",
+    "两者存储的数据类型不一样",
+    "两者所存储的内容不一样",
+    "两者占用的存储空间不一样"
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explain": "正确答案：AD。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-多选25",
+   "type": "multi",
+   "src": "数据库和表（数据类型约束） · 多选第25题",
+   "stem": "以下关于定义整型数据列描述正确的是：",
+   "options": [
+    "AUTO_INCREMENT属性，表示自动增加。一个表最多只能有一列定义为AUTO_INCREMENT",
+    "ZEROFILL属性，表示默认的填充空格用0替换。",
+    "数值类型允许是SIGNED（带符号数），也允许是UNSIGNED（无符号数），如果没有标明，系统默认是SIGNED。",
+    "INT(4)，表示整数，长度为4个字节"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain": "正确答案：ABC。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-多选26",
+   "type": "multi",
+   "src": "数据库和表（数据类型约束） · 多选第26题",
+   "stem": "关于时间日期类型描述正确的为：",
+   "options": [
+    "TIMESTAMP和DATETIME类型的列可设置为自动初始化和更新到当前的日期和时间（即当前的时间戳）",
+    "在列定义时使用DEFAULT CURRENT_TIMESTAMP子句可将当前的时间戳设为默认值，使用ON UPDATE CURRENT_TIMESTAMP子句可自动更新到当前的时间戳。",
+    "YEAR类型是1个字节的数值类型，用于表示年份值。",
+    "在DATE或DATETIME类型的列中，允许存储的日或月的值为零"
+   ],
+   "answer": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "explain": "正确答案：ABCD。"
+  },
+  {
+   "id": "db-数据库和表（数据类型约束）-多选27",
+   "type": "multi",
+   "src": "数据库和表（数据类型约束） · 多选第27题",
+   "stem": "关于字符串类型描述正确的是：",
+   "options": [
+    "CHAR类型和VARCHAR类型的声明方式为CHAR(M)和VARCHAR(M)。M为整数，指最多存储的字符数。",
+    "CHAR类型和VARCHAR类型的声明方式为CHAR(M)和VARCHAR(M)。M为整数，指最多存储的字节数。",
+    "CHAR类型为固定长度的字符串；VARCHAR类型值为可变长度的字符串。",
+    "不同于CHAR类型，VARCHAR类型存储时要附加1或2字节的前缀数据，这个前缀数据指明了这个值的字节数。"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain": "正确答案：ACD。"
+  },
+  {
+   "id": "db-关系相关概念-单选1",
+   "type": "single",
+   "src": "关系相关概念 · 单选第1题",
+   "stem": "在关系模型中，下列说法正确的是（）",
+   "options": [
+    "关系中存在可分解的属性值",
+    "关系中允许出现相同的元组",
+    "关系中考虑元组的顺序",
+    "元组中，属性理论上是无序的，但使用时习惯考虑列的顺序"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-关系相关概念-单选3",
+   "type": "single",
+   "src": "关系相关概念 · 单选第3题",
+   "stem": "数据模型的三要素是（）",
+   "options": [
+    "外模式、模式和内模式",
+    "关系模型、层次模型、网状模型",
+    "实体、属性和联系",
+    "数据结构、数据操作和完整性约束"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-关系相关概念-单选4",
+   "type": "single",
+   "src": "关系相关概念 · 单选第4题",
+   "stem": "哪种完整性规则定义了外码与主码之间的引用规则?",
+   "options": [
+    "实体完整性",
+    "参照完整性",
+    "用户自定义完整性",
+    "域完整性"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-关系相关概念-单选5",
+   "type": "single",
+   "src": "关系相关概念 · 单选第5题",
+   "stem": "当关系有多个候选码时，则选定一个作为主码，但若主码为全码时应包含（）",
+   "options": [
+    "单个属性",
+    "两个属性",
+    "多个属性",
+    "全部属性"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-关系相关概念-单选6",
+   "type": "single",
+   "src": "关系相关概念 · 单选第6题",
+   "stem": "在基本的关系中，下列说法正确的是（）",
+   "options": [
+    "行序列有序",
+    "属性名允许重名",
+    "任意两个元组不允许重复",
+    "列是非同质的"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-关系相关概念-单选7",
+   "type": "single",
+   "src": "关系相关概念 · 单选第7题",
+   "stem": "采用二维表格结构表达实体类型及实体间联系的数据模型是（）",
+   "options": [
+    "层次模型",
+    "网状模型",
+    "关系模型",
+    "实体联系模型"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-关系相关概念-单选8",
+   "type": "single",
+   "src": "关系相关概念 · 单选第8题",
+   "stem": "关系模型的三要素是（）",
+   "options": [
+    "外模式、模式和内模式",
+    "关系模型、层次模型、网状模型",
+    "实体、属性和联系",
+    "关系数据结构、关系操作和关系完整性约束"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-关系相关概念-单选9",
+   "type": "single",
+   "src": "关系相关概念 · 单选第9题",
+   "stem": "同一个关系模型的任两个元组值（）",
+   "options": [
+    "不能全同",
+    "可全同",
+    "必须全同",
+    "以上都不是"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-关系相关概念-单选10",
+   "type": "single",
+   "src": "关系相关概念 · 单选第10题",
+   "stem": "要求“学生”关系的“性别”属性只能取0或1，这属于关系的（））。",
+   "options": [
+    "参照完整性规则",
+    "实体完整性规则",
+    "用户自定义完整性规则",
+    "域完整性规则"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-关系相关概念-单选11",
+   "type": "single",
+   "src": "关系相关概念 · 单选第11题",
+   "stem": "关于键，不正确的说法是（）",
+   "options": [
+    "由关系的一个或多个属性组成，能唯一标识元组",
+    "一个关系的外键一定对应另一个关系的主键，但是名字不一定相同",
+    "外键的取值不能为空",
+    "每一个关系都至少存在一个候选键"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-关系相关概念-单选12",
+   "type": "single",
+   "src": "关系相关概念 · 单选第12题",
+   "stem": "一个关系只有一个()",
+   "options": [
+    "超码",
+    "外码",
+    "候选码",
+    "主码"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-关系相关概念-单选13",
+   "type": "single",
+   "src": "关系相关概念 · 单选第13题",
+   "stem": "同一个关系模型的任意两个元组值()",
+   "options": [
+    "不能完全相同",
+    "可以完全相同",
+    "必须完全相同",
+    "以上都不对"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-关系相关概念-单选14",
+   "type": "single",
+   "src": "关系相关概念 · 单选第14题",
+   "stem": "一个关系数据库文件中的各条记录（元组）（）",
+   "options": [
+    "前后顺序不能任意颠倒，一定要按照输入的顺序排列",
+    "前后顺序可以任意颠倒，不影响库中的数据关系",
+    "前后顺序可以任意颠倒，但排列顺序不同，统计处理的结果就可能不同",
+    "前后顺序不能任意颠倒，一定要按照关键字段的顺序排列"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-关系相关概念-单选15",
+   "type": "single",
+   "src": "关系相关概念 · 单选第15题",
+   "stem": "关系模式的任意属性()",
+   "options": [
+    "不可再分",
+    "可再分",
+    "命名在关系模式中可以不唯一",
+    "以上都不对"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-关系相关概念-单选16",
+   "type": "single",
+   "src": "关系相关概念 · 单选第16题",
+   "stem": "在关系模型中，一个候选码是()",
+   "options": [
+    "必须由多个任意属性组成",
+    "至多由一个属性组成",
+    "可由一个属性或多个其值能唯一标识元组的属性组成",
+    "以上都不是"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-关系相关概念-单选17",
+   "type": "single",
+   "src": "关系相关概念 · 单选第17题",
+   "stem": "关系的一列称为（）",
+   "options": [
+    "属性",
+    "分量",
+    "列值",
+    "元组"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-关系相关概念-单选18",
+   "type": "single",
+   "src": "关系相关概念 · 单选第18题",
+   "stem": "关系的一行为一个（）",
+   "options": [
+    "属性",
+    "元组",
+    "分量",
+    "模式"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-关系相关概念-单选19",
+   "type": "single",
+   "src": "关系相关概念 · 单选第19题",
+   "stem": "包含在任何一个候选码中的属性称为（）",
+   "options": [
+    "主属性",
+    "主码",
+    "全码",
+    "外码"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-关系相关概念-单选20",
+   "type": "single",
+   "src": "关系相关概念 · 单选第20题",
+   "stem": "外码取值或者取空值，或者等于被参照表中某个元组的主码值，这是（）完整性规则",
+   "options": [
+    "参照",
+    "实体",
+    "用户自定义",
+    "外码"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-关系相关概念-单选21",
+   "type": "single",
+   "src": "关系相关概念 · 单选第21题",
+   "stem": "下面关于空值描述不正确的是（）",
+   "options": [
+    "所谓空值就是“不知道”或“无意义”的值",
+    "空值就是0",
+    "主属性不能取空值",
+    "主键不能取空值"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-关系相关概念-单选22",
+   "type": "single",
+   "src": "关系相关概念 · 单选第22题",
+   "stem": "主码唯一且不能为空，主属性不能取空值。这是（）完整性规则的内容。",
+   "options": [
+    "参照",
+    "实体",
+    "用户自定义",
+    "域"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-关系相关概念-单选23",
+   "type": "single",
+   "src": "关系相关概念 · 单选第23题",
+   "stem": "关系数据库school中有三个关系，分别为 学生（学号，姓名，性别，专业号，出生日期），主码为学号；课程（课程号，课程名，学分），主码为课程号；选修（学号，课程号，成绩），主码为（学号，课程号）。选修表的学号为（）码，参照学生表的学号",
+   "options": [
+    "外",
+    "主",
+    "关系",
+    "候选"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-关系相关概念-单选24",
+   "type": "single",
+   "src": "关系相关概念 · 单选第24题",
+   "stem": "关系数据库school中有三个关系，分别为 学生（学号，姓名，性别，专业号，出生日期），主码为学号；课程（课程号，课程名，学分），主码为课程号；选修（学号，课程号，成绩），主码为（学号，课程号）。选修表中课程号为外键，参照课程表的（）属性",
+   "options": [
+    "课程号",
+    "课程名",
+    "学分",
+    "学号"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-关系相关概念-单选25",
+   "type": "single",
+   "src": "关系相关概念 · 单选第25题",
+   "stem": "关系数据库school中有三个关系，分别为 学生（学号，姓名，性别，专业号，出生日期），主码为学号；课程（课程号，课程名，学分），主码为课程号；选修（学号，课程号，成绩），主码为（学号，课程号），学号和课程号各自为（）属性",
+   "options": [
+    "主",
+    "实体",
+    "外",
+    "非主"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-关系相关概念-单选26",
+   "type": "single",
+   "src": "关系相关概念 · 单选第26题",
+   "stem": "关系模型有三类完整性约束，分别是（）",
+   "options": [
+    "实体完整性规则、参照完整性规则和用户自定义完整性规则",
+    "实体完整性规则和参照完整性规则",
+    "关系模型、网状模型和层次模型",
+    "关系数据结构、关系操作和完整性约束"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-关系相关概念-单选27",
+   "type": "single",
+   "src": "关系相关概念 · 单选第27题",
+   "stem": "每一行对应的列的属性值，即元组中的一个属性值，称为（）",
+   "options": [
+    "主属性",
+    "分量",
+    "属性",
+    "分组"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-关系相关概念-单选28",
+   "type": "single",
+   "src": "关系相关概念 · 单选第28题",
+   "stem": "关系名（属性1，属性2，……,属性n）这是（），是对关系的描述",
+   "options": [
+    "关系模式",
+    "关系",
+    "数据库",
+    "表"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-数据库基础-单选1",
+   "type": "single",
+   "src": "数据库基础 · 单选第1题",
+   "stem": "下列说法错误的是（）。",
+   "options": [
+    "数据库是建立在计算机存储设备上、按照数据结构来组织、存储和管理数据的仓库",
+    "用户可以对数据库中的文件中的数据进行增删改查操作",
+    "数据库中的数据只能是数字，不包含文字、视频、声音等",
+    "数据共享包括所有用户可以同时存取数据库中的数据，也包括用户可以用各种方式通过接口使用数据库，并提供数据共享"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-数据库基础-单选2",
+   "type": "single",
+   "src": "数据库基础 · 单选第2题",
+   "stem": "下面关于数据库系统的说法错误的是（）。",
+   "options": [
+    "数据库是长期存储在存储设备上被各种用户或应用共享的数据集合",
+    "用户通过数据库管理系统访问数据库中的数据",
+    "用户对数据进行复杂管理时，就需要使用数据库应用程序访问和管理DBMS中存储的数据",
+    "数据库软件应该为数据库管理系统，而数据库的创建和操作是通过数据库应用程序来实现"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库基础-单选3",
+   "type": "single",
+   "src": "数据库基础 · 单选第3题",
+   "stem": "数据库（DB）、数据库系统（DBS）和数据库管理系统（DBMS）之间的关系是（）。",
+   "options": [
+    "DBS包括DB和DBMS",
+    "DBMS包括DB和DBS",
+    "DB包括DBS和DBMS",
+    "DBS就是DB，也就是DBMS"
+   ],
+   "answer": 0,
+   "explain": "正确答案：A。"
+  },
+  {
+   "id": "db-数据库基础-单选4",
+   "type": "single",
+   "src": "数据库基础 · 单选第4题",
+   "stem": "数据库管理系统(DBMS)是()。",
+   "options": [
+    "既有硬件，也有软件",
+    "一组系统软件",
+    "一个完整的数据库应用系统",
+    "一组硬件"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库基础-单选5",
+   "type": "single",
+   "src": "数据库基础 · 单选第5题",
+   "stem": "数据库系统的数据共享是指()。",
+   "options": [
+    "多个用户共享一个数据文件",
+    "多个用户共享同一种语言共享数据",
+    "同一个应用的多个程序共享数据",
+    "多种应用、多种语言、多个用户相互覆盖地使用数据集合"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库基础-单选6",
+   "type": "single",
+   "src": "数据库基础 · 单选第6题",
+   "stem": "常见的数据模型有三种，它们是（）。",
+   "options": [
+    "网状、关系和语义",
+    "层次、关系和网状",
+    "环状、层次和关系",
+    "字段名、字段类型和记录"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库基础-单选7",
+   "type": "single",
+   "src": "数据库基础 · 单选第7题",
+   "stem": "下列选项中，不是SQL组成部分的是（）。",
+   "options": [
+    "DCL",
+    "DDL",
+    "DML",
+    "DTL"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库基础-单选8",
+   "type": "single",
+   "src": "数据库基础 · 单选第8题",
+   "stem": "下列选项中，用于查询的数据库中一条或多条数据的是SQL组成部分是（）。",
+   "options": [
+    "DCL",
+    "DQL",
+    "DML",
+    "DDL"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库基础-单选9",
+   "type": "single",
+   "src": "数据库基础 · 单选第9题",
+   "stem": "（）是存储在计算机内有结构的数据的集合",
+   "options": [
+    "数据库系统",
+    "数据库",
+    "数据库管理系统",
+    "数据结构"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库基础-单选10",
+   "type": "single",
+   "src": "数据库基础 · 单选第10题",
+   "stem": "数据库的特点之一是数据的共享，严格的讲，这里的数据共享是指()",
+   "options": [
+    "同一个应用中的多个程序共享一个数据集合",
+    "多个用户、同一种语言共享数据",
+    "多个用户共享一个数据文件",
+    "多种应用、多种语言、多个用户相互覆盖地使用数据集合"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库基础-单选11",
+   "type": "single",
+   "src": "数据库基础 · 单选第11题",
+   "stem": "数据库系统与文件系统的本质区别为（）",
+   "options": [
+    "数据共享性高、冗余度低",
+    "数据独立性高",
+    "数据结构化",
+    "数据设计面向某个具体的应用"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-数据库基础-单选12",
+   "type": "single",
+   "src": "数据库基础 · 单选第12题",
+   "stem": "下列四项中，不属于数据库系统的主要特点的是（）",
+   "options": [
+    "数据结构化",
+    "数据的冗余度小",
+    "较高的数据独立性",
+    "程序的标准化"
+   ],
+   "answer": 3,
+   "explain": "正确答案：D。"
+  },
+  {
+   "id": "db-数据库基础-单选13",
+   "type": "single",
+   "src": "数据库基础 · 单选第13题",
+   "stem": "在数据管理技术的发展过程中，没经历（）阶段",
+   "options": [
+    "人工管理",
+    "文件系统",
+    "档案管理",
+    "数据库系统"
+   ],
+   "answer": 2,
+   "explain": "正确答案：C。"
+  },
+  {
+   "id": "db-数据库基础-单选15",
+   "type": "single",
+   "src": "数据库基础 · 单选第15题",
+   "stem": "数据库系统的核心是（）",
+   "options": [
+    "DB",
+    "DBMS",
+    "DBA",
+    "OS"
+   ],
+   "answer": 1,
+   "explain": "正确答案：B。"
+  },
+  {
+   "id": "db-数据库基础-判断16",
+   "type": "judge",
+   "src": "数据库基础 · 判断第16题",
+   "stem": "数据库管理员是开发数据库的专门人员",
+   "answer": "错",
+   "explain": "正确答案：错。"
   }
  ]
 };
@@ -2524,7 +3484,7 @@ function finish(){
     ? "<h3 style='margin:14px 0 4px'>错题回顾（" + wrongs.length + "）</h3>" + wrongs.map(x=>
         "<div class='review'><div class='q'>" + esc(x.q.stem) + "</div>" +
         "<div>你的答案：" + esc(x.uaTxt || userText(x.q, x.ua)) + "</div>" +
-        "<div>正确答案：" + esc(x.ansTxt || rightText(x.q)) + "</div>" +
+        "<div class='ans'>正确答案：" + esc(x.ansTxt || rightText(x.q)) + "</div>" +
         "<div>解析：" + esc(remapExplain(x.q, x.letterMap)) + "</div></div>").join("")
     : "<div class='scoredesc' style='margin-top:12px'>全对，漂亮。</div>";
 }
