@@ -49,6 +49,14 @@
   .review .ans{ color:var(--ok); font-weight:700; }
   .score{ font-size:34px; font-weight:800; text-align:center; margin:8px 0 2px; }
   .scoredesc{ text-align:center; color:var(--muted); font-size:14px; margin-bottom:8px; }
+  .essayans{ display:none; border:1.5px solid var(--ok); background:var(--okbg); border-radius:12px; padding:13px 14px; margin-top:12px; line-height:1.65; font-size:15.5px; }
+  .essayans.show{ display:block; }
+  .essayans .ans{ color:var(--ok); font-weight:700; }
+  .selfrow{ display:none; gap:10px; margin-top:12px; }
+  .selfrow.show{ display:flex; }
+  .selfrow button{ flex:1; border-radius:12px; padding:13px; font-size:16px; font-weight:700; cursor:pointer; background:var(--card); }
+  .selfok{ border:1.5px solid var(--ok); color:var(--ok); }
+  .selfbad{ border:1.5px solid var(--bad); color:var(--bad); }
   .hidden{ display:none !important; }
 </style>
 </head>
@@ -58,7 +66,7 @@
   <!-- 首页 -->
   <div id="home">
     <h1>刷题练习</h1>
-    <div class="sub">Python 91 题 · 数据库 136 题 ｜ 选项随机 ｜ 带解析 ｜ 错题本存本地</div>
+    <div class="sub">Python 91 题 · 数据库 179 题（含简答25、论述18） ｜ 选项随机 ｜ 带解析 ｜ 错题本存本地</div>
     <div class="card">
       <h2>选科目</h2>
       <div class="chips" id="bankChips"></div>
@@ -67,7 +75,7 @@
     <div class="card">
       <h2>选题型（单项训练）</h2>
       <div class="chips" id="typeSeg"></div>
-      <div class="sub">选"全部"就是混合刷；选单选/多选/填空/判断就是只练那一种题型。</div>
+      <div class="sub">选"全部"就是混合刷；选单选/多选/填空/判断/大题就是只练那一种题型。</div>
     </div>
     <div class="card">
       <h2>选模式</h2>
@@ -3111,7 +3119,351 @@ const BANKS = {
    "stem": "数据库管理员是开发数据库的专门人员",
    "answer": "错",
    "explain": "正确答案：错。"
-  }
+  },
+{
+ "id": "db-简答1",
+ "type": "essay",
+ "src": "简答题（练习1）· 第1题",
+ "stem": "数据库、DBMS、数据库系统的区别与联系",
+ "answer": "数据库是按一定结构存储数据的集合；DBMS是管理数据库的软件，如MySQL；数据库系统是数据库、DBMS、应用程序和人员的整体。联系：DBMS管理数据库，数据库系统在此基础上对外提供服务。",
+ "explain": ""
+},
+{
+ "id": "db-简答2",
+ "type": "essay",
+ "src": "简答题（练习1）· 第2题",
+ "stem": "事务的状态及转换",
+ "answer": "事务状态有活动、部分提交、提交、失败、中止。执行中是活动状态；最后一条语句执行完进入部分提交；成功写入后提交；出错进入失败，再回滚到中止。",
+ "explain": ""
+},
+{
+ "id": "db-简答3",
+ "type": "essay",
+ "src": "简答题（练习1）· 第3题",
+ "stem": "SQL索引的作用及优缺点",
+ "answer": "索引像书的目录，能加快查询和排序。缺点是占用存储空间，增、删、改数据时要同步维护索引，会拖慢写入。",
+ "explain": ""
+},
+{
+ "id": "db-简答4",
+ "type": "essay",
+ "src": "简答题（练习1）· 第4题",
+ "stem": "单行函数与聚合函数的区别",
+ "answer": "单行函数对每一行单独计算、每行返回一个结果，如UPPER()；聚合函数对一组行计算、整组只返回一个结果，如COUNT()、SUM()、AVG()。",
+ "explain": ""
+},
+{
+ "id": "db-简答5",
+ "type": "essay",
+ "src": "简答题（练习1）· 第5题",
+ "stem": "MySQL存储过程的概念及两个优势",
+ "answer": "存储过程是预先编译好、存放在数据库中的一组SQL。优势：重复调用方便、执行效率较高；逻辑集中维护，也能减少网络传输。",
+ "explain": ""
+},
+{
+ "id": "db-简答6",
+ "type": "essay",
+ "src": "简答题（练习1）· 第6题",
+ "stem": "触发器的概念及三类触发事件",
+ "answer": "触发器是表上发生指定操作时自动执行的程序。三类触发事件是INSERT、UPDATE、DELETE，可在操作前（BEFORE）或操作后（AFTER）执行。",
+ "explain": ""
+},
+{
+ "id": "db-简答7",
+ "type": "essay",
+ "src": "简答题（练习1）· 第7题",
+ "stem": "数据库日常运维至少4项",
+ "answer": "日常运维包括：数据备份与恢复演练、监控运行状态和性能、检查日志与磁盘空间、账号权限管理、定期优化表和索引、及时打补丁升级。",
+ "explain": ""
+},
+{
+ "id": "db-简答8",
+ "type": "essay",
+ "src": "简答题（练习1）· 第8题",
+ "stem": "3个日期提取函数",
+ "answer": "YEAR()提取年份，MONTH()提取月份，DAY()提取日；另外HOUR()、MINUTE()、SECOND()可提取时、分、秒。",
+ "explain": ""
+},
+{
+ "id": "db-简答9",
+ "type": "essay",
+ "src": "简答题（练习1）· 第9题",
+ "stem": "DBA的职责",
+ "answer": "DBA负责数据库安装配置、账号与权限管理、备份恢复、性能监控与优化、安全管理，以及故障处理，保障数据库稳定、安全运行。",
+ "explain": ""
+},
+{
+ "id": "db-简答10",
+ "type": "essay",
+ "src": "简答题（练习1）· 第10题",
+ "stem": "MySQL索引的作用及优缺点",
+ "answer": "索引能加快数据检索，减少全表扫描。缺点是占空间，且插入、更新、删除时要维护索引，降低写入速度，所以索引不宜建得过多。",
+ "explain": ""
+},
+{
+ "id": "db-简答11",
+ "type": "essay",
+ "src": "简答题（练习1）· 第11题",
+ "stem": "WHERE与HAVING的区别",
+ "answer": "WHERE在分组前筛选行，不能使用聚合函数；HAVING在GROUP BY分组后筛选组，可以使用聚合函数，如HAVING COUNT(*)>2。",
+ "explain": ""
+},
+{
+ "id": "db-简答12",
+ "type": "essay",
+ "src": "简答题（练习1）· 第12题",
+ "stem": "事务的定义与ACID",
+ "answer": "事务是作为一个整体执行的一组操作，要么全部成功，要么全部不做。ACID指原子性、一致性、隔离性、持久性。",
+ "explain": ""
+},
+{
+ "id": "db-简答13",
+ "type": "essay",
+ "src": "简答题（练习1）· 第13题",
+ "stem": "CONCAT与CONCAT_WS的差异",
+ "answer": "CONCAT直接拼接多个字符串，任一参数为NULL结果就是NULL；CONCAT_WS第一个参数是分隔符，用分隔符拼接后面的字符串，并自动跳过NULL。",
+ "explain": ""
+},
+{
+ "id": "db-简答14",
+ "type": "essay",
+ "src": "简答题（练习1）· 第14题",
+ "stem": "DROP、TRUNCATE、DELETE的区别",
+ "answer": "DELETE逐行删除数据，可带WHERE，可回滚；TRUNCATE清空整张表数据但保留表结构，速度快；DROP直接删除整张表，结构和数据都没了。",
+ "explain": ""
+},
+{
+ "id": "db-简答15",
+ "type": "essay",
+ "src": "简答题（练习1）· 第15题",
+ "stem": "IFNULL的语法与场景",
+ "answer": "语法：IFNULL(表达式, 替代值)。表达式不为NULL时返回它本身，为NULL时返回替代值。常用于把空的奖金、备注等显示为0或“无”。",
+ "explain": ""
+},
+{
+ "id": "db-简答16",
+ "type": "essay",
+ "src": "简答题（练习1）· 第16题",
+ "stem": "ACID四特性",
+ "answer": "原子性：事务要么全做要么全不做。一致性：执行前后数据保持正确状态。隔离性：并发事务互不干扰。持久性：提交后修改永久保存，宕机不丢。",
+ "explain": ""
+},
+{
+ "id": "db-简答17",
+ "type": "essay",
+ "src": "简答题（练习1）· 第17题",
+ "stem": "四个事务隔离级别及解决的并发问题",
+ "answer": "读未提交最低，会脏读；读已提交解决脏读；可重复读解决不可重复读，是MySQL默认级别；串行化最高，解决幻读，但并发性能最差。",
+ "explain": ""
+},
+{
+ "id": "db-简答18",
+ "type": "essay",
+ "src": "简答题（练习1）· 第18题",
+ "stem": "数据独立性及物理/逻辑独立性",
+ "answer": "数据独立性指修改数据结构时应用程序受影响小。物理独立性：改存储方式不影响逻辑结构和程序；逻辑独立性：改表结构时，通过视图等尽量不影响应用程序。",
+ "explain": ""
+},
+{
+ "id": "db-简答19",
+ "type": "essay",
+ "src": "简答题（练习1）· 第19题",
+ "stem": "日常例行巡检",
+ "answer": "例行巡检包括检查服务是否正常、连接数和慢查询、CPU/内存/磁盘占用、错误日志、备份是否成功、主从复制状态，发现异常及时处理。",
+ "explain": ""
+},
+{
+ "id": "db-简答20",
+ "type": "essay",
+ "src": "简答题（练习1）· 第20题",
+ "stem": "账号权限管理规范",
+ "answer": "遵循最小权限原则：按工作需要授权，不共用root；强密码并定期更换；及时回收离职或不用账号的权限；重要操作留审计日志。",
+ "explain": ""
+},
+{
+ "id": "db-简答21",
+ "type": "essay",
+ "src": "简答题（练习1）· 第21题",
+ "stem": "索引的作用及两个缺点",
+ "answer": "索引加快查询定位，像目录一样不用逐页翻。缺点：一是占存储空间，二是增删改时要同步更新索引、拖慢写入。",
+ "explain": ""
+},
+{
+ "id": "db-简答22",
+ "type": "essay",
+ "src": "简答题（练习1）· 第22题",
+ "stem": "ACID的含义",
+ "answer": "A原子性、C一致性、I隔离性、D持久性，是事务必须满足的四个特性，保证一组操作可靠地完成。",
+ "explain": ""
+},
+{
+ "id": "db-简答23",
+ "type": "essay",
+ "src": "简答题（练习1）· 第23题",
+ "stem": "InnoDB与MyISAM的差异及场景",
+ "answer": "InnoDB支持事务、行级锁和外键，适合订单、支付等要求可靠性的业务；MyISAM不支持事务、用表级锁，查询快，适合以读为主、少修改的场景。",
+ "explain": ""
+},
+{
+ "id": "db-简答24",
+ "type": "essay",
+ "src": "简答题（练习1）· 第24题",
+ "stem": "概念模型的作用及E-R的实体/属性/联系",
+ "answer": "概念模型在建表前理清业务中有什么、彼此什么关系，常用E-R图表示。实体是客观存在的事物，如学生；属性是实体的特征，如姓名；联系是实体之间的关系，如学生选课。",
+ "explain": ""
+},
+{
+ "id": "db-简答25",
+ "type": "essay",
+ "src": "简答题（练习1）· 第25题",
+ "stem": "utf8mb4相比gbk的优势",
+ "answer": "utf8mb4是完整的UTF-8，能存4字节字符，包括emoji和生僻字，国际通用；gbk主要覆盖中文，存不了emoji，跨语言容易乱码。",
+ "explain": ""
+},
+{
+ "id": "db-论述1",
+ "type": "essay",
+ "src": "论述题（练习3）· 第1题",
+ "stem": "MySQL中哪三种表操作可以触发触发器？BEFORE和AFTER分别表示什么时候执行？",
+ "answer": "触发器由INSERT、UPDATE、DELETE三种表操作触发。BEFORE在操作执行前触发，可检查修改数据；AFTER在操作执行后触发，多用于记录日志、同步数据。",
+ "explain": ""
+},
+{
+ "id": "db-论述2",
+ "type": "essay",
+ "src": "论述题（练习3）· 第2题",
+ "stem": "论述CREATE DATABASE、ALTER DATABASE和DROP DATABASE的作用。哪一种操作需要特别核对数据库名？为什么？",
+ "answer": "CREATE DATABASE创建数据库，ALTER DATABASE修改数据库属性如字符集，DROP DATABASE删除数据库。DROP要特别核对库名，因为删了数据全没、不可恢复。",
+ "explain": ""
+},
+{
+ "id": "db-论述3",
+ "type": "essay",
+ "src": "论述题（练习3）· 第3题",
+ "stem": "学生姓名、出生日期和班级人数分别适合用什么数据类型？简述理由",
+ "answer": "姓名VARCHAR，长度可变省空间；出生日期DATE，存年月日可计算年龄；班级人数INT，整数计数。",
+ "explain": ""
+},
+{
+ "id": "db-论述4",
+ "type": "essay",
+ "src": "论述题（练习3）· 第4题",
+ "stem": "论述存储过程的含义。经常重复执行的一组SQL为什么适合写成存储过程？调用时使用什么语句？",
+ "answer": "存储过程是预先编译好存在数据库里的一组SQL。经常重复执行写成存储过程，调用快、不用每次传一堆SQL、统一维护。调用用CALL 过程名()。",
+ "explain": ""
+},
+{
+ "id": "db-论述5",
+ "type": "essay",
+ "src": "论述题（练习3）· 第5题",
+ "stem": "用一条INSERT插入多名学生时，怎样在VALUES中区分每名学生的数据？各组数据的值与字段列表应当如何对应？",
+ "answer": "VALUES后面每组括号是一名学生，组间逗号分隔。每组值的个数、顺序、类型必须和字段列表一一对应。",
+ "explain": ""
+},
+{
+ "id": "db-论述6",
+ "type": "essay",
+ "src": "论述题（练习3）· 第6题",
+ "stem": "论述DISTINCT的作用。如果查询同时选出“班级”和“性别”两列，什么情况下两行才会被当作重复结果？",
+ "answer": "DISTINCT去除重复行。同时选班级和性别时，两列组合完全相同才算重复，只一列相同不算。",
+ "explain": ""
+},
+{
+ "id": "db-论述7",
+ "type": "essay",
+ "src": "论述题（练习3）· 第7题",
+ "stem": "什么是子查询？如果要从学生表中找出选过某门课程的学生，怎样用子查询和IN配合完成？用文字说明即可。",
+ "answer": "子查询是嵌套在另一个查询里的查询。先在选课表查出选了某课程的学号，再在学生表用IN判断学号在不在这个集合里，选出这些学生。",
+ "explain": ""
+},
+{
+ "id": "db-论述8",
+ "type": "essay",
+ "src": "论述题（练习3）· 第8题",
+ "stem": "与文件系统相比，数据库系统在数据共享、减少数据冗余和数据独立性方面有什么特点？",
+ "answer": "数据共享：多用户多应用共用一份数据。减少冗余：数据集中存，不重复存多份。数据独立性：改存储结构或表结构，应用程序受影响小。",
+ "explain": ""
+},
+{
+ "id": "db-论述9",
+ "type": "essay",
+ "src": "论述题（练习3）· 第9题",
+ "stem": "论述MySQL中root用户与普通用户的主要区别。为什么要根据工作需要为普通用户分配权限？请举一个例子。",
+ "answer": "root是超级管理员，权限最大，能建库删库管用户；普通用户权限受限，只能操作授权范围。按工作分配权限是最小权限原则，防误操作和越权。比如报表人员只给SELECT查询权。",
+ "explain": ""
+},
+{
+ "id": "db-论述10",
+ "type": "essay",
+ "src": "论述题（练习3）· 第10题",
+ "stem": "论述非空约束NOT NULL和默认值DEFAULT各起什么作用。如果规定学生姓名不得为空，新生的入学状态未填时按“在读”记录，这两个字段分别怎样设置？",
+ "answer": "NOT NULL规定字段不能为空，DEFAULT规定不填时自动用的值。姓名设NOT NULL，入学状态设DEFAULT '在读'。",
+ "explain": ""
+},
+{
+ "id": "db-论述11",
+ "type": "essay",
+ "src": "论述题（练习3）· 第11题",
+ "stem": "学生基本表包含学号、姓名、班级和联系电话。报表人员只需查看学号、姓名和班级。可以怎样设计视图？删除该视图会不会影响学生基本表中的数据？",
+ "answer": "创建视图只选学号、姓名、班级三列给报表人员，不暴露联系电话。删除视图只是删这个虚拟表定义，不影响基本表数据。",
+ "explain": ""
+},
+{
+ "id": "db-论述12",
+ "type": "essay",
+ "src": "论述题（练习3）· 第12题",
+ "stem": "数据库设计中的概念结构设计和逻辑结构设计分别完成什么工作？它们按什么顺序进行？",
+ "answer": "概念结构设计画E-R图，理清实体属性关系；逻辑结构设计把E-R图转成关系表，定字段主键外键。先概念后逻辑。",
+ "explain": ""
+},
+{
+ "id": "db-论述13",
+ "type": "essay",
+ "src": "论述题（练习3）· 第13题",
+ "stem": "论述UPDATE中的SET和WHERE分别起什么作用？",
+ "answer": "UPDATE里SET指定改哪些列改成什么值，WHERE指定改哪些行。没WHERE就全表都改。",
+ "explain": ""
+},
+{
+ "id": "db-论述14",
+ "type": "essay",
+ "src": "论述题（练习3）· 第14题",
+ "stem": "内连接和左连接在返回记录方面有什么区别？如果要列出所有教师及其教授的课程，没有授课的教师也要列出，应使用哪种连接？",
+ "answer": "内连接只返回两表匹配上的行，左连接返回左表全部行，右表没匹配的填NULL。列所有教师及授课，没授课的也要列，用左连接，教师表放左边。",
+ "explain": ""
+},
+{
+ "id": "db-论述15",
+ "type": "essay",
+ "src": "论述题（练习3）· 第15题",
+ "stem": "论述索引的主要作用，并说明为什么数据库表上的索引不宜建得过多。",
+ "answer": "索引加快查询，像书的目录。不宜建太多，因为占空间，而且增删改时要同步维护索引，拖慢写入。",
+ "explain": ""
+},
+{
+ "id": "db-论述16",
+ "type": "essay",
+ "src": "论述题（练习3）· 第16题",
+ "stem": "举出一种课件中的MySQL图形化管理工具。与使用mysql命令行客户端相比，它主要通过什么方式操作？使用任一种工具连接服务器时，通常要确认哪些信息？",
+ "answer": "图形化工具如Navicat、MySQL Workbench，用鼠标点选窗口操作；mysql命令行靠输SQL命令。连接服务器要确认主机地址、端口3306、用户名、密码。",
+ "explain": ""
+},
+{
+ "id": "db-论述17",
+ "type": "essay",
+ "src": "论述题（练习3）· 第17题",
+ "stem": "MySQL服务和客户端各自的作用。为什么连接数据库之前要先启动MySQL服务？",
+ "answer": "MySQL服务是服务器程序，负责存数据处理请求；客户端是连接工具，负责发SQL收结果。没启动服务，客户端没对象可连，所以先启动服务。",
+ "explain": ""
+},
+{
+ "id": "db-论述18",
+ "type": "essay",
+ "src": "论述题（练习3）· 第18题",
+ "stem": "INSERT、UPDATE、DELETE分别用于什么操作？执行修改或删除时，为什么要检查WHERE条件？",
+ "answer": "INSERT插入新行，UPDATE修改已有行，DELETE删除行。修改删除要检查WHERE，没WHERE会改全表或删全表，数据就毁了。",
+ "explain": ""
+}
  ]
 };
 const BANKNAMES = { python: "Python", db: "数据库" };
@@ -3129,7 +3481,7 @@ function statsOf(b){ if(!store.stats[b]) store.stats[b] = {answered:0, correct:0
 function wrongOf(b){ if(!store.wrong[b]) store.wrong[b] = []; return store.wrong[b]; }
 
 let selBank = "python", selMode = "random", selType = "all";
-const TYPENAMES = { single: "单选题", multi: "多选题", fill: "填空题", judge: "判断题" };
+const TYPENAMES = { single: "单选题", multi: "多选题", fill: "填空题", judge: "判断题", essay: "大题（简答/论述）" };
 function poolOf(){
   return BANKS[selBank].filter(q=> selType === "all" || q.type === selType);
 }
@@ -3246,7 +3598,7 @@ function next(){
   $("qProg").textContent = "第 " + (S.idx+1) + " / " + S.list.length + " 题";
   $("qSrc").textContent = q.src;
   $("qBar").style.width = (S.idx / S.list.length * 100) + "%";
-  $("qType").textContent = { single:"单选题", multi:"多选题", fill:"填空题", judge:"判断题" }[q.type];
+  $("qType").textContent = TYPENAMES[q.type];
   $("qStem").textContent = q.stem;
   const body = $("qBody"); body.innerHTML = "";
   $("qFb").className = "fb"; $("qFb").innerHTML = "";
@@ -3289,6 +3641,32 @@ function next(){
       body.appendChild(inp);
     });
   }
+  if (q.type==="essay"){
+    const hint=document.createElement("div"); hint.className="sub"; hint.textContent="先在心里想一遍答案，再点看答案，然后自评对错。"; body.appendChild(hint);
+    const show=document.createElement("button"); show.className="bigbtn"; show.textContent="看答案"; body.appendChild(show);
+    const ans=document.createElement("div"); ans.className="essayans"; ans.innerHTML="<div class='ans'>参考答案：</div><div>"+esc(q.answer)+"</div>"; body.appendChild(ans);
+    const row=document.createElement("div"); row.className="selfrow";
+    const ok=document.createElement("button"); ok.className="selfok"; ok.textContent="我答对了 ✓";
+    const bad=document.createElement("button"); bad.className="selfbad"; bad.textContent="我答错了 ✗";
+    row.appendChild(ok); row.appendChild(bad); body.appendChild(row);
+    $("submitBtn").classList.add("hidden");
+    show.onclick=()=>{ ans.classList.add("show"); row.classList.add("show"); show.classList.add("hidden"); };
+    const judge=(right)=>{
+      if(cur.locked) return; cur.locked=true;
+      S.log.push({q, ua:right?"自评答对":"自评答错", right, uaTxt:right?"自评答对":"自评答错", ansTxt:q.answer, letterMap:null});
+      if(right) S.correct++;
+      if(S.mode!=="exam") record(q,right);
+      persist();
+      ok.disabled=bad.disabled=true;
+      const fb=$("qFb"); fb.className="fb show "+(right?"ok":"bad");
+      fb.innerHTML="<div class='ans'>"+(right?"答对了 ✓":"答错了 ✗　已加入错题本")+"</div>";
+      $("skipBtn").classList.add("hidden");
+      const nb=$("nextBtn"); nb.textContent=S.idx+1>=S.list.length?"看结果":"下一题"; nb.classList.remove("hidden");
+      if(S.mode==="exam"){ S.idx++; next(); }
+    };
+    ok.onclick=()=>judge(true); bad.onclick=()=>judge(false);
+    if(S.mode==="review"){ ans.classList.add("show"); show.classList.add("hidden"); }
+  }
   if (S.mode === "review"){
     cur.locked = true;
     if (q.type === "single" || q.type === "multi"){
@@ -3310,7 +3688,7 @@ function next(){
     const fb = $("qFb");
     fb.className = "fb show ok";
     fb.innerHTML = "<div class='ans'>正确答案：" + esc((q.type === "single" || q.type === "multi") ? dispAnsText(cur) : rightText(q)) + "</div>" +
-                   "<div class='exp'>解析：" + esc(remapExplain(q, cur.letterMap)) + "</div>";
+                   (q.explain ? "<div class='exp'>解析：" + esc(remapExplain(q, cur.letterMap)) + "</div>" : "");
     $("submitBtn").classList.add("hidden");
     const nb = $("nextBtn");
     nb.textContent = S.idx + 1 >= S.list.length ? "背完了，回首页" : "下一题";
@@ -3355,14 +3733,14 @@ function dispUserText(cur){
 function rightText(q){
   if (q.type==="single") return "ABCD"[q.answer] + ". " + q.options[q.answer];
   if (q.type==="multi") return q.answer.map(i=> "ABCD"[i] + ". " + q.options[i]).join("；");
-  if (q.type==="judge") return q.answer;
+  if (q.type==="judge" || q.type==="essay") return q.answer;
   return q.answer.join("；");
 }
 function userText(q, ua){
   if (ua === null || ua === undefined) return "（未答）";
   if (q.type==="single") return "ABCD"[ua] + ". " + q.options[ua];
   if (q.type==="multi") return ua.map(i=> "ABCD"[i] + ". " + q.options[i]).join("；");
-  if (q.type==="judge") return ua;
+  if (q.type==="judge" || q.type==="essay") return ua;
   return ua.join("；");
 }
 function record(q, right){
