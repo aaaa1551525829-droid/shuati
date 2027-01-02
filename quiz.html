@@ -4128,7 +4128,7 @@ function stemHasAttrs(stem){
 function remapExplain(q, letterMap){
   let ex = q.explain || "";
   if (!letterMap || !ex || stemHasAttrs(q.stem)) return ex;
-  return ex.replace(/(?<![A-Za-z0-9_+])[A-D](?![A-Za-z0-9_+])/g, m => "\u0001" + (letterMap[m] || m) + "\u0002")
+  return ex.replace(/(?<![A-Za-z0-9_+])[A-D]{1,4}(?![A-Za-z0-9_+])/g, m => m.split('').map(c=>letterMap[c]||c).sort().join(''))
            .replace(/\u0001/g, "").replace(/\u0002/g, "");
 }
 function dispAnsText(cur){
