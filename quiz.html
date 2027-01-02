@@ -4607,11 +4607,19 @@ function next(){
     ta.className = "fillin calcAnswer"; ta.rows = 6; ta.placeholder = "先自己答，把答案写在这里，再提交对答案";
     ta.style.width = "100%"; body.appendChild(ta);
   } else if (q.type==="fill"){
-    q.answer.forEach((_, i)=>{
-      const inp = document.createElement("input");
-      inp.className = "fillin"; inp.placeholder = "第 " + (i+1) + " 空"; inp.dataset.i = i;
-      inp.autocomplete = "off";
-      body.appendChild(inp);
+    q.answer.forEach((ans, i)=>{
+      const wrap=document.createElement("div"); wrap.style.cssText="display:flex;flex-wrap:wrap;gap:4px;margin:8px 0";
+      [...ans].forEach(ch=>{
+        if(ch===" "){const s=document.createElement("span");s.style.width="14px";wrap.appendChild(s);return;}
+        if(!/[A-Za-z']/.test(ch)){const s=document.createElement("span");s.textContent=ch;s.style.cssText="font-size:20px;padding:6px 2px";wrap.appendChild(s);return;}
+        const inp=document.createElement("input"); inp.className="fillin letterbox"; inp.maxLength=1; inp.dataset.i=i;
+        inp.style.cssText="width:34px;height:42px;text-align:center;font-size:20px;padding:0";
+        inp.autocomplete="off";
+        inp.oninput=()=>{ if(inp.value){ let n=inp.nextElementSibling; while(n&&n.tagName!=="INPUT")n=n.nextElementSibling; if(n)n.focus(); } };
+        inp.onkeydown=e=>{ if(e.key==="Backspace"&&!inp.value){ let n=inp.previousElementSibling; while(n&&n.tagName!=="INPUT")n=n.previousElementSibling; if(n){n.focus();n.value="";e.preventDefault();} } };
+        wrap.appendChild(inp);
+      });
+      body.appendChild(wrap);
     });
   }
   if (S.mode === "review"){
@@ -4653,6 +4661,13 @@ function collectAnswer(){
     return v.trim() ? [v] : null;
   }
   if (q.type==="fill"){
+    if(document.querySelector(".letterbox")){
+      const vals=q.answer.map((ans,i)=>{
+        const boxes=[...document.querySelectorAll('.letterbox[data-i="'+i+'"]')];
+        let bi=0; return [...ans].map(ch=>/[A-Za-z']/.test(ch)?(boxes[bi++]?.value||""):ch).join("");
+      });
+      return vals.some(v=>!v.trim())?null:vals;
+    }
     const vals = [...document.querySelectorAll(".fillin")].map(i=> i.value);
     return vals.some(v=> !v.trim()) ? null : vals;
   }
