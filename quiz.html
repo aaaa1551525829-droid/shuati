@@ -4773,9 +4773,9 @@ $("submitBtn").onclick = ()=>{
       else if (cur.sel.has(el.dataset.v)) el.classList.add("wrong");
     });
   } else if (q.type==="fill"){
-    document.querySelectorAll(".fillin").forEach((inp, i)=>{
+    document.querySelectorAll(".fillin").forEach(inp=>{
       inp.disabled = true;
-      inp.classList.add(norm(inp.value) === norm(q.answer[i]) ? "right" : "wrong");
+      inp.classList.add(right ? "right" : "wrong");
     });
   }
   const fb = $("qFb");
